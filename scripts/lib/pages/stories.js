@@ -170,6 +170,7 @@ function renderStories({ site, page, publishedPosts }) {
 
     <div class="stories-search-bar">
       <div class="stories-search-input">
+        <svg class="stories-search-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true" focusable="false"><circle cx="10" cy="10" r="7.5"/><path d="m15.5 15.5 6 6"/></svg>
         <input type="text" id="storiesSearchInput" placeholder="${escapeHtml(page.search?.placeholder || "Search stories...")}" aria-label="${escapeHtml(page.search?.label || "Search stories")}">
       </div>
       <button class="stories-search-btn" id="storiesSearchBtn" type="button">Search</button>
