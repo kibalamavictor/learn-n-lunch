@@ -209,7 +209,10 @@
 }
 
 .member-bio {
-  display: none;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
   font-size: 0.95rem;
   line-height: 1.5;
   font-family: util.$font-n;
@@ -217,6 +220,7 @@
 
 .team-member:focus-within .member-bio {
   display: block;
+  -webkit-line-clamp: unset;
 }
 
 @media (max-width: 1000px) {
@@ -376,6 +380,7 @@
 @media (hover: hover) {
   .team-member:hover .member-bio {
     display: block;
+    -webkit-line-clamp: unset;
   }
 
   .team-member:hover .member-card {
