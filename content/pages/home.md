@@ -6,7 +6,7 @@ seoDescription: Learn And Lunch is a student-led organisation advancing food
   leadership and institutional partnerships.
 ogImage: /assets/uploads/learn_and_lunch_001.webp
 hero:
-  heading: Building Food-Secure Universities. Advancing Student Success.
+  heading: ENDING CAMPUS HUNGER - UNLOCKING Student Success.
   body: Food security is essential to student wellbeing and educational success.
     Learn And Lunch works with students, universities and partners to understand
     campus food insecurity, implement practical solutions and strengthen the
