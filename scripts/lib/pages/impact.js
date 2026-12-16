@@ -85,10 +85,13 @@ function renderImpactDownloadCard({
   description,
   buttonLabel,
   file,
+  reportPageUrl,
   squares
 }) {
   const fileSrc = file ? resolveAsset(depth, String(file).replace(/^\//, "")) : "";
-  const downloadBtn = fileSrc
+  const downloadBtn = reportPageUrl
+    ? `<a class="lnl-mn-download" href="${escapeHtml(reportPageUrl)}"><span>${escapeHtml(buttonLabel || "Read Report")}</span></a>`
+    : fileSrc
     ? `<a class="lnl-mn-download" href="${escapeHtml(fileSrc)}" download data-report-download data-report-title="${escapeHtml(heading)}">
           <span>${escapeHtml(buttonLabel || "Download")}</span>
         </a>`
@@ -156,9 +159,10 @@ function renderDownloadModal(site, form = {}) {
   </dialog>`;
 }
 
-function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}) {
+function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}, publishedPosts = []) {
   const framework = strategicFramework || {};
   const report = impactReport || {};
+  const reportPost = publishedPosts.find((post) => report.file && post.reportPdf === report.file);
 
   return `
   <section id="lnl-more-next" class="lnl-more-next" aria-label="Download strategic framework and impact report">
@@ -181,6 +185,7 @@ function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}
         description: report.description || "",
         buttonLabel: report.buttonLabel || "Download Report",
         file: report.file,
+        reportPageUrl: reportPost ? getPostUrl(depth, reportPost) : "",
         squares: `<span class="lnl-mn-sq lnl-mn-sq--br" aria-hidden="true"></span>`
       })}
     </div>
@@ -273,7 +278,7 @@ function renderImpact({ site, page, stats, impactMap, publishedPosts = [] }) {
 
   ${renderScrollingBanner(page.scrollBanner)}
 
-  ${renderImpactDownloads(depth, page.strategicFramework, page.impactReport)}
+  ${renderImpactDownloads(depth, page.strategicFramework, page.impactReport, publishedPosts)}
 
   ${renderDownloadModal(site, page.downloadForm)}`;
 

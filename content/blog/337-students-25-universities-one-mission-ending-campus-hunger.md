@@ -1,5 +1,5 @@
 ---
-title: "337 Students. 25 Universities. One Mission: Ending Campus Hunger."
+title: "278 Attendees. 22 Universities. One Mission: Ending Campus Hunger."
 slug: first-campus-food-security-summit-2026
 excerpt: Uganda’s first Campus Food Security Summit united students,
   universities and partners to advance practical solutions to campus hunger.
@@ -14,7 +14,7 @@ publishedAt: 2026-10-22T19:02:00.000+03:00
 programme: advocacy-and-dialogue
 seoTitle: Campus Food Security Summit 2026 | Learn and Lunch
 seoDescription: Learn and Lunch hosted the first Campus Food Security Summit at
-  KIU, bringing together 337 students from 25 universities to advance action on
+  KIU, bringing together 278 attendees from 22 universities to advance action on
   campus hunger.
 ogImage: https://res.cloudinary.com/jxgiku8t/image/upload/v1792685734/learn-and-lunch-food-security-summit.jpg
 ---
@@ -22,7 +22,7 @@ ogImage: https://res.cloudinary.com/jxgiku8t/image/upload/v1792685734/learn-and-
 
 **22 October 2026 | Kampala, Uganda**
 
-On 21 October 2026, **Learn and Lunch**, in partnership with the Kampala International University (KIU) Guild Union, hosted the **first Campus Food Security Summit**, bringing together **337 students from 25 universities** to address one of the most overlooked challenges in higher education: campus hunger.
+On 21 October 2026, **Learn and Lunch**, in partnership with the Kampala International University (KIU) Guild Union, hosted the **first Campus Food Security Summit**, bringing together **278 attendees from 22 universities** to address one of the most overlooked challenges in higher education: campus hunger.
 
 Held at KIU Main Campus in Kansanga under the theme **“Building Food-Secure Universities in Uganda,”** the Summit brought together students, university leaders, government representatives, development partners and civil society organisations to examine how access to food shapes student wellbeing and academic success.
 
@@ -102,7 +102,7 @@ The discussions reinforced the importance of university leadership, government e
 
 ![students from different universities at the first campus food security summit](https://res.cloudinary.com/jxgiku8t/image/upload/v1792695012/learn-and-lunch-food-security-summit-2026_-57.jpg)
 
-The participation of **337 students from 25 universities** demonstrated the importance of creating spaces where students can contribute to conversations about the challenges affecting their education.
+The participation of **278 attendees from 22 universities** demonstrated the importance of creating spaces where students can contribute to conversations about the challenges affecting their education.
 
 But for Learn and Lunch, the success of the Summit will ultimately be measured by what follows.
 

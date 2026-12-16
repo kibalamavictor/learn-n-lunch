@@ -63,7 +63,7 @@ storyExcerpts:
     University Business School organised a fundraising car wash that raised more
     than one million shillings and supported food packs for 200 students.
   first-campus-food-security-summit-2026: The Campus Food Security Summit brought
-    together 337 participants from 25 universities to discuss practical
+    together 278 attendees from 22 universities to discuss practical
     approaches to building food-secure universities.
   hidden-costs-university-life-uganda: Explore how the hidden costs of university
     life can affect students’ ability to access food and participate fully in

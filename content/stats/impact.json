@@ -29,9 +29,10 @@
     {
       "prefix": "",
       "target": 2300,
+      "exact": true,
       "primaryLabel": "STUDENTS",
       "secondaryLabel": "REACHED",
-      "description": "Students engaged through research, awareness, education sessions, campus activities and digital engagement. This figure does not mean all students received direct food support.",
+      "description": "Students reached through student associations. This figure does not represent students receiving direct food assistance.",
       "order": 4
     }
   ]

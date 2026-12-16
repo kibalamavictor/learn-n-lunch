@@ -144,6 +144,31 @@ function renderFooterCta({ depth, cta, extraClass = "" }) {
 </section>`;
 }
 
+function renderNewsletter({ site }) {
+  const newsletter = site.newsletter;
+  if (!newsletter || !String(newsletter.heading || "").trim()) return "";
+
+  let signupUrl = "";
+  try {
+    const url = new URL(newsletter.signupUrl || "");
+    if (newsletter.signupVerified === true && url.protocol === "https:" && !url.username && !url.password) signupUrl = url.href;
+  } catch (_) { /* Unconfigured or invalid link: do not offer signup. */ }
+
+  return `
+<section class="lnl-news" data-newsletter>
+    <div class="lnl-news__inner">
+        <div class="lnl-news__copy">
+            <h2 class="lnl-news__title">${escapeHtml(newsletter.heading)}</h2>
+            <p class="lnl-news__intro">${escapeHtml(newsletter.intro || "")}</p>
+        </div>
+        <div class="lnl-news__action">
+            ${signupUrl ? `<a class="lnl-news__submit" href="${escapeHtml(signupUrl)}">${escapeHtml(newsletter.buttonLabel || "Subscribe")}</a>
+            <p class="lnl-news__note">${escapeHtml(newsletter.consentNote || "")}</p>` : '<p class="lnl-news__note">Subscriptions are opening soon.</p>'}
+        </div>
+    </div>
+</section>`;
+}
+
 function renderFooter({ depth, site }) {
   const logoHref = resolveHomeHref(depth);
   const logoSrc = resolveAsset(depth, "logo.png");
@@ -160,6 +185,7 @@ function renderFooter({ depth, site }) {
     .join("\n            ");
 
   return `
+${renderNewsletter({ site })}
 <footer class="footer-main">
     <div class="footer-content">
         <div class="footer-social">
@@ -201,7 +227,8 @@ function renderPage({
   headExtra = "",
   footerCta
 }) {
-  const scriptTags = scripts
+  const pageScripts = scripts && scripts.length ? scripts.slice() : ["js/app.js"];
+  const scriptTags = pageScripts
     .map((script) => `<script src="${resolveAsset(depth, script)}" defer></script>`)
     .join("\n    ");
   const bodyAttrs = bodyClass ? ` class="${bodyClass}"` : "";
@@ -240,5 +267,6 @@ module.exports = {
   renderNav,
   renderFooter,
   renderFooterCta,
+  renderNewsletter,
   renderPage
 };

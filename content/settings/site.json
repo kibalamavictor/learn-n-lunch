@@ -29,6 +29,14 @@
     }
   ],
   "footerCopyright": "© 2026 Learn And Lunch. All rights reserved.",
+  "newsletter": {
+    "heading": "GET THE CAMPUS UPDATE.",
+    "intro": "Stories, research and ways to help end hunger in Ugandan universities.",
+    "buttonLabel": "Subscribe",
+    "consentNote": "By subscribing, you agree to receive emails about news and updates from Learn and Lunch. You can unsubscribe at any time.",
+    "signupUrl": "",
+    "signupVerified": false
+  },
   "siteName": "Learn and Lunch",
   "navigation": [
     {

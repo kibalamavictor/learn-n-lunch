@@ -50,10 +50,12 @@ strategicFramework:
   buttonLabel: Download Framework
   file: ''
 impactReport:
-  heading: Impact and Learning Report
-  description: 'Read about our activities, reach, programme results and lessons.'
-  buttonLabel: Download Report
-  file: ''
+  heading: 2026 Annual Impact Report
+  description: >-
+    Explore our year of student-led action, direct food assistance, national advocacy,
+    research and partnerships, and discover our priorities for building food-secure universities.
+  buttonLabel: Read the Report
+  file: /assets/uploads/impact-report-2026.pdf
 footerCta:
   title: HELP BUILD FOOD-SECURE UNIVERSITIES
   buttonLabel: Support Our Work
@@ -91,7 +93,7 @@ storyExcerpts:
     Learn why food security is an essential part of student wellbeing and
     educational participation, and how practical responses can be developed.
   first-campus-food-security-summit-2026: >-
-    The Campus Food Security Summit brought together 337 participants from 25
+    The Campus Food Security Summit brought together 278 attendees from 22
     universities to discuss practical approaches to building food-secure
     universities.
 ---

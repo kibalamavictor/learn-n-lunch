@@ -66,7 +66,7 @@ storyExcerpts:
     wash that raised more than one million shillings and supported food packs
     for 200 students.
   first-campus-food-security-summit-2026: >-
-    The Campus Food Security Summit brought together 337 participants from 25
+    The Campus Food Security Summit brought together 278 attendees from 22
     universities to discuss practical approaches to building food-secure
     universities.
   hidden-costs-university-life-uganda: >-
@@ -85,6 +85,6 @@ storyExcerpts:
     security.
 storyReadMoreTitles:
   first-campus-food-security-summit-2026: >-
-    Campus Food Security Summit brings together 337 participants from 25
+    Campus Food Security Summit brings together 278 attendees from 22
     universities
 ---
