@@ -1,5 +1,6 @@
 const { getPostUrl, escapeHtml, resolveAsset, getPostCategorySlug, getPostTagColor, sortPostsByDate, defaultFooterCta, imageDimensionAttrs } = require("../utils");
 const { renderPage } = require("../partials");
+const { renderDownloadModal } = require("../report-access");
 const { renderImpactMap } = require("../render-impact-map");
 const { resolvePageSeo, buildOrganizationJsonLd, buildBreadcrumbJsonLd } = require("../seo");
 
@@ -85,13 +86,10 @@ function renderImpactDownloadCard({
   description,
   buttonLabel,
   file,
-  reportPageUrl,
   squares
 }) {
   const fileSrc = file ? resolveAsset(depth, String(file).replace(/^\//, "")) : "";
-  const downloadBtn = reportPageUrl
-    ? `<a class="lnl-mn-download" href="${escapeHtml(reportPageUrl)}"><span>${escapeHtml(buttonLabel || "Read Report")}</span></a>`
-    : fileSrc
+  const downloadBtn = fileSrc
     ? `<a class="lnl-mn-download" href="${escapeHtml(fileSrc)}" download data-report-download data-report-title="${escapeHtml(heading)}">
           <span>${escapeHtml(buttonLabel || "Download")}</span>
         </a>`
@@ -108,65 +106,29 @@ function renderImpactDownloadCard({
       </article>`;
 }
 
-function renderDownloadModal(site, form = {}) {
-  const prefix = form.headingPrefix || "Complete the form below to download our";
-  const [markWord, ...restWords] = prefix.split(" ");
-  const submitEmail = form.submitEmail || site.contact?.email || "info@learnandlunch.org";
-
-  return `
-  <dialog class="lnl-dl-modal" id="lnl-report-download" aria-labelledby="lnl-dl-title" data-submit-email="${escapeHtml(submitEmail)}" data-submit-endpoint="${escapeHtml(form.submitEndpoint || "")}">
-    <button type="button" class="lnl-dl-modal__close" data-dl-close aria-label="Close">&times;</button>
-
-    <form class="lnl-dl-form" data-dl-form novalidate>
-      <h2 id="lnl-dl-title" class="lnl-dl-modal__title">
-        <span class="lnl-dl-modal__mark">${escapeHtml(markWord)}</span> ${escapeHtml(restWords.join(" "))} <span data-dl-report></span>
-      </h2>
-
-      <div class="lnl-dl-form__grid">
-        <label class="lnl-dl-field">
-          <span>First name<span class="lnl-dl-field__req">*</span></span>
-          <input class="form-input" type="text" name="firstName" autocomplete="given-name" required>
-        </label>
-        <label class="lnl-dl-field">
-          <span>Last name</span>
-          <input class="form-input" type="text" name="lastName" autocomplete="family-name">
-        </label>
-      </div>
-
-      <label class="lnl-dl-field">
-        <span>College or organization name</span>
-        <input class="form-input" type="text" name="organization" autocomplete="organization">
-      </label>
-
-      <label class="lnl-dl-field">
-        <span>Email<span class="lnl-dl-field__req">*</span></span>
-        <input class="form-input" type="email" name="email" autocomplete="email" required>
-      </label>
-
-      <input type="text" name="_gotcha" class="lnl-dl-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
-
-      <button type="submit" class="lnl-mn-download lnl-dl-form__submit">${escapeHtml(form.submitLabel || "Submit")}</button>
-      <p class="lnl-dl-form__error" data-dl-error role="alert"></p>
-      <p class="lnl-dl-form__note">*${escapeHtml(form.consentNote || "By submitting this form, you agree to receive emails about news and updates from Learn And Lunch.")}</p>
-    </form>
-
-    <div class="lnl-dl-success" data-dl-success hidden>
-      <span class="lnl-mn-chip lnl-mn-chip--green" aria-hidden="true"></span>
-      <h2 class="lnl-dl-modal__title" tabindex="-1" data-dl-success-title>${escapeHtml(form.successTitle || "Thank you! Your download is starting.")}</h2>
-      <p>${escapeHtml(form.successBody || "If the PDF doesn't open automatically, use the button below.")}</p>
-      <a class="lnl-mn-download" href="#" download data-dl-again>${escapeHtml(form.againLabel || "Download again")}</a>
-    </div>
-  </dialog>`;
-}
-
 function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}, publishedPosts = []) {
   const framework = strategicFramework || {};
   const report = impactReport || {};
   const reportPost = publishedPosts.find((post) => report.file && post.reportPdf === report.file);
 
+  const reportCard = reportPost ? `
+    <article class="st-hero-container" aria-label="Annual impact report">
+      <div class="makerere-lunch-section">
+        <div class="makerere-lunch-image-wrapper">
+          <img src="${escapeHtml(resolveAsset(depth, reportPost.coverImage))}" alt="${escapeHtml(reportPost.coverImageAlt || reportPost.title)}" loading="lazy">
+        </div>
+        <div class="makerere-lunch-content">
+          <h2 class="makerere-lunch-title">${escapeHtml(report.heading || reportPost.title)}</h2>
+          <p class="makerere-lunch-description">${escapeHtml(report.description || reportPost.excerpt)}</p>
+          <a href="${escapeHtml(getPostUrl(depth, reportPost))}" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-title="${escapeHtml(reportPost.title)}">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+        </div>
+      </div>
+    </article>` : "";
+
   return `
-  <section id="lnl-more-next" class="lnl-more-next" aria-label="Download strategic framework and impact report">
-    <div class="lnl-mn-grid">
+  <section id="lnl-more-next" class="lnl-more-next" aria-label="Strategic framework and impact report">
+    ${reportCard}
+    <div class="lnl-mn-grid"${reportPost ? ' style="grid-template-columns:1fr;"' : ""}>
       ${renderImpactDownloadCard({
         depth,
         variant: "framework",
@@ -177,17 +139,15 @@ function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}
         squares: `<span class="lnl-mn-sq lnl-mn-sq--tl" aria-hidden="true"></span>
         <span class="lnl-mn-sq lnl-mn-sq--br" aria-hidden="true"></span>`
       })}
-
-      ${renderImpactDownloadCard({
+      ${!reportPost ? renderImpactDownloadCard({
         depth,
         variant: "report",
-        heading: report.heading || "Impact Report 2025",
+        heading: report.heading || "Impact and Learning Report",
         description: report.description || "",
         buttonLabel: report.buttonLabel || "Download Report",
         file: report.file,
-        reportPageUrl: reportPost ? getPostUrl(depth, reportPost) : "",
         squares: `<span class="lnl-mn-sq lnl-mn-sq--br" aria-hidden="true"></span>`
-      })}
+      }) : ""}
     </div>
   </section>`;
 }

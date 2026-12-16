@@ -290,8 +290,21 @@
   </div>
 
   
-  <section id="lnl-more-next" class="lnl-more-next" aria-label="Download strategic framework and impact report">
-    <div class="lnl-mn-grid">
+  <section id="lnl-more-next" class="lnl-more-next" aria-label="Strategic framework and impact report">
+    
+    <article class="st-hero-container" aria-label="Annual impact report">
+      <div class="makerere-lunch-section">
+        <div class="makerere-lunch-image-wrapper">
+          <img src="../assets/uploads/impact-report-2026-cover.jpg" alt="Learn And Lunch 2026 Impact Report cover, Building Food-Secure Universities" loading="lazy">
+        </div>
+        <div class="makerere-lunch-content">
+          <h2 class="makerere-lunch-title">2026 Annual Impact Report</h2>
+          <p class="makerere-lunch-description">Explore our year of student-led action, direct food assistance, national advocacy, research and partnerships, and discover our priorities for building food-secure universities.</p>
+          <a href="../stories/impact-report-2026/" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-title="2026 Annual Impact Report">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="../pixelated-arrow.svg" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+        </div>
+      </div>
+    </article>
+    <div class="lnl-mn-grid" style="grid-template-columns:1fr;">
       
       <article class="lnl-mn-card lnl-mn-card--framework">
         <span class="lnl-mn-sq lnl-mn-sq--tl" aria-hidden="true"></span>
@@ -302,16 +315,7 @@
         <p>Our strategic direction connects research, practical implementation, student leadership and institutional partnerships to advance food security in higher education.</p>
         
       </article>
-
       
-      <article class="lnl-mn-card lnl-mn-card--report">
-        <span class="lnl-mn-sq lnl-mn-sq--br" aria-hidden="true"></span>
-
-        <span class="lnl-mn-chip lnl-mn-chip--green" aria-hidden="true"></span>
-        <h2>2026 Annual Impact Report</h2>
-        <p>Explore our year of student-led action, direct food assistance, national advocacy, research and partnerships, and discover our priorities for building food-secure universities.</p>
-        <a class="lnl-mn-download" href="../stories/impact-report-2026/"><span>Read the Report</span></a>
-      </article>
     </div>
   </section>
 
@@ -321,10 +325,10 @@
 
     <form class="lnl-dl-form" data-dl-form novalidate>
       <h2 id="lnl-dl-title" class="lnl-dl-modal__title">
-        <span class="lnl-dl-modal__mark">Complete</span> the form below to download our <span data-dl-report></span>
+        <span class="lnl-dl-modal__mark">Enter</span> your email to access <span data-dl-report></span>
       </h2>
 
-      <div class="lnl-dl-form__grid">
+      <div class="lnl-dl-form__grid" data-dl-personal-details>
         <label class="lnl-dl-field">
           <span>First name<span class="lnl-dl-field__req">*</span></span>
           <input class="form-input" type="text" name="firstName" autocomplete="given-name" required>
@@ -335,7 +339,7 @@
         </label>
       </div>
 
-      <label class="lnl-dl-field">
+      <label class="lnl-dl-field" data-dl-organization>
         <span>College or organization name</span>
         <input class="form-input" type="text" name="organization" autocomplete="organization">
       </label>
@@ -347,9 +351,9 @@
 
       <input type="text" name="_gotcha" class="lnl-dl-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-      <button type="submit" class="lnl-mn-download lnl-dl-form__submit">Submit</button>
+      <button type="submit" class="lnl-mn-download lnl-dl-form__submit">Continue to report</button>
       <p class="lnl-dl-form__error" data-dl-error role="alert"></p>
-      <p class="lnl-dl-form__note">*By submitting this form, you agree to receive emails about news and updates from Learn and Lunch.</p>
+      <p class="lnl-dl-form__note" data-dl-consent>Your email is used to record access to this report. Submitting this form does not subscribe you to our newsletter.</p>
     </form>
 
     <div class="lnl-dl-success" data-dl-success hidden>

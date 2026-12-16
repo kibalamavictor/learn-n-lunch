@@ -1,5 +1,6 @@
 const { escapeHtml, resolveAsset, formatPublishDate, markdownToHtml, resolveMarkdownPaths, isReportPost, defaultFooterCta } = require("../utils");
 const { renderPage } = require("../partials");
+const { renderDownloadModal } = require("../report-access");
 const { renderStoryCarousel } = require("../carousel");
 const {
   resolveBlogPostSeo,
@@ -10,7 +11,7 @@ const {
   buildBreadcrumbJsonLd
 } = require("../seo");
 
-function renderPdfReportSection({ post, depth }) {
+function renderPdfReportSection({ post, depth, gated }) {
   const pdfUrl = resolveAsset(depth, post.reportPdf);
   const downloadLabel = post.reportPdfLabel || `${post.title} (PDF)`;
   const introHtml = post.body
@@ -19,9 +20,7 @@ function renderPdfReportSection({ post, depth }) {
       ? `<p class="pdf-report-intro">${escapeHtml(post.excerpt)}</p>`
       : "";
 
-  return `
-    <div class="pdf-report-section">
-      ${introHtml}
+  const viewer = `
       <div class="pdf-report-actions">
         <a href="${pdfUrl}" class="pdf-report-btn" download>
           Download PDF
@@ -36,15 +35,25 @@ function renderPdfReportSection({ post, depth }) {
           title="${escapeHtml(downloadLabel)}"
           class="pdf-report-frame"
         ></iframe>
-      </div>
+      </div>`;
+  return `<div class="pdf-report-section">
+    ${introHtml}
+    ${gated ? `<div data-report-gate>
+      <p>Enter your email to access the full report.</p>
+      <button type="button" class="pdf-report-btn" data-report-download data-report-open data-report-inline data-report-title="${escapeHtml(post.title)}">Read the report</button>
+      <noscript><p>Enable JavaScript to access the report or contact info@learnandlunch.org.</p></noscript>
+    </div>
+    <div data-report-viewer></div>
+    <template data-report-content>${viewer}</template>` : viewer}
     </div>`;
 }
 
-function renderBlogPost({ site, post, relatedPosts }) {
+function renderBlogPost({ site, post, relatedPosts, reportAccessForm }) {
   const depth = 2;
   const category = (post.tags && post.tags[0]) || "Story";
   const seo = resolveBlogPostSeo({ site, post });
   const isPdfReport = Boolean(post.reportPdf);
+  const gated = isPdfReport && Boolean(reportAccessForm);
   const relatedTitle = isReportPost(post)
     ? "MORE REPORTS<br> &amp; DOCUMENTS"
     : 'PEOPLE<br><span class="related-title-highlight">ALSO READ</span>';
@@ -83,7 +92,7 @@ ${renderStoryCarousel({
     </figure>`;
 
   const mainContentHtml = isPdfReport
-    ? renderPdfReportSection({ post, depth })
+    ? renderPdfReportSection({ post, depth, gated })
     : `
     <div class="blog-content">
         ${resolveMarkdownPaths(markdownToHtml(post.body), depth)}
@@ -124,7 +133,8 @@ ${renderStoryCarousel({
   </div>
 </div>
 
-${relatedSectionHtml}`;
+${relatedSectionHtml}
+${gated ? renderDownloadModal(site, reportAccessForm) : ""}`;
 
   const imageUrl = seo.ogImage ? toAbsoluteAssetUrl(site, seo.ogImage) : "";
   const canonicalUrl = buildCanonicalUrl(site, seo.canonicalPath);
@@ -155,6 +165,7 @@ ${relatedSectionHtml}`;
       ])
     ],
     activePath: "/stories",
+    ...(gated ? { scripts: ["js/app.js", "js/report-download.js"] } : {}),
     footerCta: defaultFooterCta(depth),
     body
   });

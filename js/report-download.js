@@ -14,6 +14,54 @@
   const submitEmail = modal.getAttribute("data-submit-email") || "info@learnandlunch.org";
   const submitEndpoint = (modal.getAttribute("data-submit-endpoint") || "").trim();
   const STORAGE_KEY = "lnl-report-lead";
+  const ACCESS_PREFIX = "lnl-report-access:";
+  const inlineTrigger = document.querySelector("[data-report-inline]");
+  const details = form.querySelector("[data-dl-personal-details]");
+  const organization = form.querySelector("[data-dl-organization]");
+
+  function isReportAccess(trigger) {
+    return trigger.hasAttribute("data-report-open");
+  }
+
+  function reportPath(trigger) {
+    return trigger.hasAttribute("data-report-inline")
+      ? window.location.pathname
+      : new URL(trigger.href, window.location.href).pathname;
+  }
+
+  function hasAccess(trigger) {
+    try { return sessionStorage.getItem(ACCESS_PREFIX + reportPath(trigger)) === "1"; }
+    catch (error) { return false; }
+  }
+
+  function rememberAccess(trigger) {
+    try { sessionStorage.setItem(ACCESS_PREFIX + reportPath(trigger), "1"); }
+    catch (error) { /* The inline page can still be unlocked without storage. */ }
+  }
+
+  function revealReport() {
+    const template = document.querySelector("[data-report-content]");
+    const viewer = document.querySelector("[data-report-viewer]");
+    const gate = document.querySelector("[data-report-gate]");
+    if (!template || !viewer || !gate) return;
+    if (!viewer.firstChild) viewer.appendChild(template.content.cloneNode(true));
+    gate.hidden = true;
+    modal.close();
+  }
+
+  async function postReportAccess(payload) {
+    if (!submitEndpoint) throw new Error("Report access endpoint not configured.");
+    // A readable application response is required before granting access.
+    // Do not automatically retry: the server may already have recorded the request.
+    const response = await fetch(submitEndpoint, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error("Report access submission failed.");
+    const result = await response.json();
+    if (result.ok !== true || result.ignored) throw new Error("Report access was not confirmed.");
+  }
 
   let activeTrigger = null;
   let submitting = false;
@@ -96,6 +144,14 @@
 
   function openModal(trigger) {
     activeTrigger = trigger;
+    const access = isReportAccess(trigger);
+    // Only the email is requested for the report; retain existing framework fields.
+    details.style.display = access ? "none" : "";
+    organization.style.display = access ? "none" : "";
+    form.elements.firstName.required = !access;
+    ["firstName", "lastName", "organization"].forEach(function (name) {
+      form.elements[name].disabled = access;
+    });
     reportLabel.textContent = trigger.getAttribute("data-report-title") || "report";
     form.hidden = false;
     success.hidden = true;
@@ -104,12 +160,22 @@
     submitBtn.textContent = submitLabel;
     setError("");
     modal.showModal();
-    const first = form.querySelector('input[name="firstName"]');
+    const first = form.querySelector(access ? 'input[name="email"]' : 'input[name="firstName"]');
     if (first) first.focus();
   }
 
   triggers.forEach(function (trigger) {
     trigger.addEventListener("click", function (event) {
+      if (isReportAccess(trigger)) {
+        event.preventDefault();
+        if (hasAccess(trigger)) {
+          if (trigger.hasAttribute("data-report-inline")) revealReport();
+          else window.location.assign(trigger.href);
+        } else {
+          openModal(trigger);
+        }
+        return;
+      }
       const lead = readLead();
       if (lead && lead.email) {
         if (submitEndpoint) postToSheet(buildPayload(lead, trigger, true)).catch(function () {});
@@ -121,15 +187,17 @@
   });
 
   modal.querySelector("[data-dl-close]").addEventListener("click", function () {
-    modal.close();
+    if (!submitting) modal.close();
   });
 
+  modal.addEventListener("cancel", function (event) { if (submitting) event.preventDefault(); });
+
   modal.addEventListener("click", function (event) {
-    if (event.target === modal) modal.close();
+    if (event.target === modal && !submitting) modal.close();
   });
 
   modal.addEventListener("close", function () {
-    if (activeTrigger) activeTrigger.focus();
+    if (activeTrigger && !activeTrigger.closest("[hidden]")) activeTrigger.focus();
   });
 
   form.addEventListener("submit", async function (event) {
@@ -141,7 +209,7 @@
 
     if (!form.checkValidity()) {
       form.reportValidity();
-      setError("Please add your first name and a valid email.");
+      setError(isReportAccess(activeTrigger) ? "Please enter a valid email address." : "Please add your first name and a valid email.");
       return;
     }
 
@@ -159,7 +227,9 @@
 
     try {
       const payload = buildPayload(lead, activeTrigger, false);
-      if (submitEndpoint) {
+      if (isReportAccess(activeTrigger)) {
+        await postReportAccess(payload);
+      } else if (submitEndpoint) {
         await postToSheet(payload);
       } else {
         await postToEmailFallback(payload);
@@ -172,6 +242,14 @@
       return;
     }
 
+    if (isReportAccess(activeTrigger)) {
+      rememberAccess(activeTrigger);
+      form.reset();
+      if (activeTrigger.hasAttribute("data-report-inline")) revealReport();
+      else window.location.assign(activeTrigger.href);
+      return;
+    }
+
     saveLead(lead);
     const href = activeTrigger.getAttribute("href");
     againLink.setAttribute("href", href);
@@ -181,4 +259,9 @@
     successTitle.focus();
     startDownload(href);
   });
+
+  if (inlineTrigger) {
+    if (hasAccess(inlineTrigger)) revealReport();
+    else openModal(inlineTrigger);
+  }
 })();

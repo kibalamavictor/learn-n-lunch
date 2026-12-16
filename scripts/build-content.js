@@ -207,7 +207,8 @@ async function build() {
       renderBlogPost({
         site,
         post,
-        relatedPosts
+        relatedPosts,
+        reportAccessForm: post.reportPdf === pages.impact?.impactReport?.file ? pages.impact.downloadForm : undefined
       })
     );
   });

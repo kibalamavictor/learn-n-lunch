@@ -8,11 +8,11 @@ seoDescription: >-
 ogImage: >-
   https://res.cloudinary.com/jxgiku8t/image/upload/v1792673952/learn-and-lunch-food-security-summit-2026_-96.jpg
 downloadForm:
-  headingPrefix: Complete the form below to download our
-  submitLabel: Submit
+  headingPrefix: Enter your email to access
+  submitLabel: Continue to report
   consentNote: >-
-    By submitting this form, you agree to receive emails about news and updates
-    from Learn and Lunch.
+    Your email is used to record access to this report. Submitting this form
+    does not subscribe you to our newsletter.
   successTitle: Thank you! Your download is starting.
   successBody: 'If the PDF doesn''t open automatically, use the button below.'
   againLabel: Download again
@@ -54,7 +54,7 @@ impactReport:
   description: >-
     Explore our year of student-led action, direct food assistance, national advocacy,
     research and partnerships, and discover our priorities for building food-secure universities.
-  buttonLabel: Read the Report
+  buttonLabel: Read more
   file: /assets/uploads/impact-report-2026.pdf
 footerCta:
   title: HELP BUILD FOOD-SECURE UNIVERSITIES
