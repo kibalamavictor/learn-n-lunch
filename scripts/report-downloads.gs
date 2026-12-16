@@ -256,18 +256,44 @@ function registerImpactReport_(data) {
     if (recent.length >= REPORT_MAIL_DAILY_CAP || MailApp.getRemainingDailyQuota() < 1) {
       return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "queued" });
     }
-    var copy = "Thank you for your interest in Learn And Lunch.\n\nRead or download our 2026 Annual Impact Report here:\n" + REPORT_URL_2026;
-    if (optIn) {
-      copy += "\n\nYou also requested The Campus Update newsletter. Confirm your email address here:\n" + ScriptApp.getService().getUrl() + "?confirmToken=" + encodeURIComponent(token) + "\n\nIf you did not request this subscription, simply ignore the confirmation.";
-    }
-    copy += "\n\nLearn And Lunch\ninfo@learnandlunch.org";
-    MailApp.sendEmail({ to: email, subject: "Your Learn And Lunch 2026 Impact Report", body: copy, name: "Learn And Lunch", replyTo: "info@learnandlunch.org" });
+    var confirmationUrl = optIn ? ScriptApp.getService().getUrl() + "?confirmToken=" + encodeURIComponent(token) : "";
+    var copy = reportMailContent_(details[0], confirmationUrl);
+    MailApp.sendEmail({ to: email, subject: "Your Learn And Lunch 2026 Impact Report is here", body: copy.body, htmlBody: copy.htmlBody, name: "Learn And Lunch", replyTo: "info@learnandlunch.org" });
     sheet.getRange(row, 7).setValue("Sent");
     return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "sent" });
   } catch (error) {
     sheet.getRange(row, 7).setValue("Delivery review required");
     return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "queued" });
   }
+}
+
+function reportMailEscape_(value) {
+  return String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function reportMailContent_(firstName, confirmationUrl) {
+  var greeting = firstName ? "Hi " + firstName.replace(/^'(?=[=+@-])/, "") + "," : "Hello,";
+  var intro = "Thank you for taking an interest in our work. We're delighted to share our 2026 Annual Impact Report with you.";
+  var message = "This report brings together a year of student-led action, partnerships and advocacy towards building food-secure universities in Uganda. Every step brings us closer to a future where no student has to study hungry.";
+  var body = greeting + "\n\n" + intro + "\n\n" + message + "\n\nRead or download your report:\n" + REPORT_URL_2026;
+  var button = function(url, label, colour) {
+    return '<table role="presentation" cellspacing="0" cellpadding="0" border="0"><tr><td bgcolor="' + colour + '" style="border:2px solid #111;border-right-width:4px;border-bottom-width:4px"><a href="' + reportMailEscape_(url) + '" style="display:inline-block;padding:13px 20px;color:#111;font-size:16px;font-weight:bold;text-decoration:none">' + label + ' &rarr;</a></td></tr></table>';
+  };
+  var confirmSection = "";
+  if (confirmationUrl) {
+    body += "\n\nStay connected with The Campus Update\nYou also asked to receive our newsletter, with stories, research and updates from our campuses. Please confirm your subscription here:\n" + confirmationUrl + "\n\nYour report is already yours to read. If you did not request the newsletter, you can simply ignore this confirmation.";
+    confirmSection = '<tr><td bgcolor="#7be4d3" style="padding:25px 28px;border-top:2px solid #111;border-bottom:2px solid #111"><h2 style="font-size:24px;line-height:1.2;margin:0 0 12px">Stay connected with The Campus Update.</h2><p style="margin:0 0 18px;font-size:16px;line-height:1.55">You also asked to receive our newsletter, with stories, research and updates from our campuses. Confirm your email to complete your subscription.</p>' + button(confirmationUrl, "Confirm my subscription", "#ffffff") + '<p style="font-size:13px;line-height:1.5;margin:16px 0 0">Your report is already yours to read. If you did not request the newsletter, simply ignore this confirmation.</p></td></tr>';
+  }
+  body += "\n\nThank you for being part of the conversation.\nWarmly,\nThe Learn And Lunch team\nEnding campus hunger. Unlocking student success.\nhttps://www.learnandlunch.org/\ninfo@learnandlunch.org";
+  var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your 2026 Annual Impact Report</title></head><body style="margin:0;padding:0;background:#f2f2f2;color:#111;font-family:Arial,Helvetica,sans-serif">' +
+    '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f2f2f2"><tr><td align="center" style="padding:20px 8px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="width:100%;max-width:600px;border:2px solid #111">' +
+    '<tr><td bgcolor="#111111" style="padding:20px 28px"><a href="https://www.learnandlunch.org/"><img src="https://www.learnandlunch.org/logo.png" width="119" alt="Learn And Lunch" style="display:block;width:119px;height:auto;border:0;color:#fff"></a></td></tr>' +
+    '<tr><td bgcolor="#F5B800" style="padding:26px 28px;border-bottom:2px solid #111"><h1 style="font-size:32px;line-height:1.12;margin:0;font-weight:900">Your 2026 Annual Impact Report is here.</h1><p style="font-size:16px;line-height:1.5;font-weight:bold;margin:10px 0 0">Building food-secure universities.</p></td></tr>' +
+    '<tr><td><a href="' + REPORT_URL_2026 + '"><img src="https://www.learnandlunch.org/assets/uploads/impact-report-2026-cover.jpg" width="596" alt="2026 Annual Impact Report: Building Food-Secure Universities" style="display:block;width:100%;max-width:596px;height:auto;border:0"></a></td></tr>' +
+    '<tr><td style="padding:26px 28px;font-size:16px;line-height:1.6"><p style="margin:0 0 16px;font-weight:bold">' + reportMailEscape_(greeting) + '</p><p style="margin:0 0 16px">' + intro + '</p><p style="margin:0 0 22px">' + message + '</p>' + button(REPORT_URL_2026, "Read the Impact Report", "#F5B800") + '</td></tr>' + confirmSection +
+    '<tr><td style="padding:24px 28px;font-size:16px;line-height:1.6"><p style="margin:0 0 14px">Thank you for being part of the conversation.</p><p style="margin:0">Warmly,<br><strong>The Learn And Lunch team</strong></p></td></tr>' +
+    '<tr><td bgcolor="#111111" style="padding:20px 28px;color:#fff;font-size:13px;line-height:1.6"><strong>Ending campus hunger. Unlocking student success.</strong><p style="margin:10px 0 0"><a href="https://www.learnandlunch.org/" style="color:#fff">learnandlunch.org</a> &nbsp;|&nbsp; <a href="mailto:info@learnandlunch.org" style="color:#fff">info@learnandlunch.org</a></p><p style="margin:10px 0 0">You received this email because you requested a copy of our report.</p></td></tr></table></td></tr></table></body></html>';
+  return { body: body, htmlBody: html };
 }
 
 // GET only displays a confirmation button; a scanner opening a link cannot subscribe someone.

@@ -97,3 +97,20 @@ test("existing registration headers migrate without modifying earlier rows, lega
   assert.deepEqual(f.rows[1].slice(10), ["Test","Reader","Test College"]);
   assert.equal(f.mail.length, 1);
 });
+
+test("branded transactional email has clickable cover and report CTA, accessible fallback, conditional confirmation and escaped greeting", () => {
+  const f = fixture();
+  f.register(true, "person@example.test", { firstName: "<img src=x onerror=alert(1)>" });
+  const mail = f.mail[0];
+  assert.match(mail.htmlBody, /https:\/\/www\.learnandlunch\.org\/logo\.png/);
+  assert.match(mail.htmlBody, /impact-report-2026-cover\.jpg/);
+  assert.match(mail.htmlBody, /href="https:\/\/www\.learnandlunch\.org\/assets\/uploads\/impact-report-2026\.pdf"/);
+  assert.match(mail.htmlBody, /Confirm my subscription/);
+  assert.match(mail.htmlBody, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.doesNotMatch(mail.htmlBody, /<img src=x/);
+  assert.match(mail.body, /confirmToken=/);
+  assert.equal(mail.replyTo, "info@learnandlunch.org");
+  f.register(false, "other@example.test");
+  assert.doesNotMatch(f.mail[1].htmlBody, /confirmToken=|Confirm my subscription/);
+  assert.match(f.mail[1].htmlBody, /Read the Impact Report/);
+});

@@ -21,3 +21,12 @@ The transactional email sends a link, not a 31 MB attachment. MailApp sends via 
 Report-only rows are never newsletter subscriptions. Pending email confirmation rows are also ineligible. A confirmed row is a request for enrollment, not evidence of active Sender membership. Before adding a confirmed address, reconcile it against the private master and live Sender suppression, bounced, unsubscribed and existing membership records; do not blindly import or resubscribe suppressed contacts. Hold any conflicts for specific re-subscription review. Record the consent wording, registration date, confirmation date and source in the newsletter master. Only activate a new eligible address through the approved Sender signup process after provider verification. If Sender or suppression information is unavailable, keep the request pending. Never expose API credentials or the master workbook to the public web app.
 
 The new frontend and backend have local mock tests, not verified live mail delivery or actual Sender activation.
+
+## Newsletter reader access
+
+Use the direct report URL for the 2026 impact-report newsletter CTA and cover image:
+`https://www.learnandlunch.org/assets/uploads/impact-report-2026.pdf?utm_source=campus_update&utm_medium=email&utm_campaign=impact_report_2026`
+
+This opens the full PDF without asking an existing subscriber to register again. Sender's individual click tracking, if enabled, can distinguish recipients; the destination itself is shared and contains no email or personal data. Forwarded links also work; the original public website card continues to request registration. This is not access control for a private PDF.
+
+The report delivery email now uses HTML tables, hosted Learn And Lunch logo and report cover, brand colours, clear buttons, and a plain-text fallback. The optional newsletter confirmation is separate from report access and only appears when the registrant explicitly opts in. Reply-To remains info@learnandlunch.org; actual From remains the authorized Google account.
