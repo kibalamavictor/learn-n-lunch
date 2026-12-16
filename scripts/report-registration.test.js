@@ -13,7 +13,7 @@ function fixture({ quota = 10, mailFails = false } = {}) {
     appendRow: (row) => rows.push(Array.from(row)),
     getDataRange: () => ({ getValues: () => rows.map(row => row.slice()) }),
     getRange: (r, c, h, w) => ({
-      getValues: () => rows.slice(r - 1, r - 1 + h).map(row => row.slice(c - 1, c - 1 + w)),
+      getValues: () => Array.from({length:h}, (_,i) => Array.from({length:w}, (_,j) => rows[r-1+i]?.[c-1+j] ?? "")),
       setValue: (v) => { rows[r-1][c-1] = v; },
       setValues: (v) => { v.forEach((row, i) => row.forEach((value,j) => { if(!rows[r-1+i]) rows[r-1+i]=[]; rows[r-1+i][c-1+j] = value; })); }
     }),
@@ -29,7 +29,7 @@ function fixture({ quota = 10, mailFails = false } = {}) {
     HtmlService: { createHtmlOutput: (value) => ({ value }) }
   });
   vm.runInContext(code, context);
-  const register = (consent = true, email = "person@example.test") => JSON.parse(context.registerImpactReport_({ email, report: "2026 Annual Impact Report", newsletterConsent: consent, page: "/stories/" }).value);
+  const register = (consent = true, email = "person@example.test", overrides = {}) => JSON.parse(context.registerImpactReport_({ email, registration: "impact-report-2026-v2", firstName:"Test", lastName:"Reader", organization:"Test College", ...overrides, report: "2026 Annual Impact Report", newsletterConsent: consent, page: "/stories/" }).value);
   return { rows, mail, register, context };
 }
 
@@ -76,4 +76,24 @@ test("invalid address does not create rows or send email", () => {
   assert.equal(f.register(true, "=invalid").ok, false);
   assert.equal(f.rows.length, 0);
   assert.equal(f.mail.length, 0);
+});
+
+test("new version stores all personal details and escapes formula-like input", () => {
+  const f = fixture();
+  assert.equal(f.register(true, "person@example.test", { organization:"=1+1" }).registrationVersion, 2);
+  assert.deepEqual(f.rows[1].slice(10), ["Test", "Reader", "'=1+1"]);
+});
+test("version 2 rejects empty personal details", () => {
+  const f = fixture();
+  assert.equal(f.register(true, "person@example.test", { firstName:"   " }).ok, false);
+  assert.equal(f.rows.length, 0);
+});
+test("existing registration headers migrate without modifying earlier rows, legacy clients remain supported", () => {
+  const f = fixture();
+  f.rows.push(Array.from(f.context.REGISTRATION_HEADERS).slice(0,10));
+  assert.equal(f.register(false, "person@example.test", {registration:"impact-report-2026-v1",firstName:"",lastName:"",organization:""}).registrationVersion, 1);
+  assert.equal(f.rows[0].length, 13);
+  assert.equal(f.register(false).duplicate, true);
+  assert.deepEqual(f.rows[1].slice(10), ["Test","Reader","Test College"]);
+  assert.equal(f.mail.length, 1);
 });

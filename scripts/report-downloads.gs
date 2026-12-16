@@ -57,7 +57,7 @@ function doPost(e) {
       return jsonOutput({ ok: true, ignored: true });
     }
 
-    if (data.registration === "impact-report-2026-v1") return registerImpactReport_(data);
+    if (data.registration === "impact-report-2026-v1" || data.registration === "impact-report-2026-v2") return registerImpactReport_(data);
 
     var sheet = reportWorkbook_().getSheetByName(DOWNLOADS_TAB);
     if (isRecentDuplicate(sheet, data)) {
@@ -182,7 +182,7 @@ function jsonOutput(payload) {
 var REGISTRATION_TAB = "Report Registrations";
 var REPORT_TITLE_2026 = "2026 Annual Impact Report";
 var REPORT_URL_2026 = "https://www.learnandlunch.org/assets/uploads/impact-report-2026.pdf";
-var REGISTRATION_HEADERS = ["Submitted", "Email", "Report", "Newsletter opt-in", "Consent wording", "Source", "Delivery status", "Confirmation hash", "Newsletter status", "Confirmed at"];
+var REGISTRATION_HEADERS = ["Submitted", "Email", "Report", "Newsletter opt-in", "Consent wording", "Source", "Delivery status", "Confirmation hash", "Newsletter status", "Confirmed at", "First name", "Last name", "College / organisation"];
 var CONSENT_TEXT = "Also subscribe me to The Campus Update, Learn And Lunch's newsletter. I can unsubscribe at any time.";
 var REPORT_MAIL_DAILY_CAP = 80;
 
@@ -192,8 +192,16 @@ function ensureRegistrationSheet_() {
   if (!sheet.getLastRow()) {
     sheet.getRange(1, 1, 1, REGISTRATION_HEADERS.length).setValues([REGISTRATION_HEADERS]);
     sheet.setFrozenRows(1);
-  } else if (JSON.stringify(sheet.getRange(1, 1, 1, REGISTRATION_HEADERS.length).getValues()[0]) !== JSON.stringify(REGISTRATION_HEADERS)) {
-    throw new Error("Unexpected report registration columns.");
+  } else {
+    var existing = sheet.getRange(1, 1, 1, REGISTRATION_HEADERS.length).getValues()[0];
+    if (JSON.stringify(existing.slice(0, 10)) !== JSON.stringify(REGISTRATION_HEADERS.slice(0, 10))) {
+      throw new Error("Unexpected report registration columns.");
+    }
+    if (existing.slice(10).every(function(value) { return value === ""; })) {
+      sheet.getRange(1, 11, 1, 3).setValues([REGISTRATION_HEADERS.slice(10)]);
+    } else if (JSON.stringify(existing.slice(10)) !== JSON.stringify(REGISTRATION_HEADERS.slice(10))) {
+      throw new Error("Unexpected report registration detail columns.");
+    }
   }
   return sheet;
 }
@@ -207,11 +215,22 @@ function confirmationHash_(token) {
   return Utilities.base64EncodeWebSafe(Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, token));
 }
 
+function registrationDetail_(value) {
+  if (typeof value !== "string") return "";
+  var detail = value.trim();
+  if (!detail || detail.length > 160 || /[\x00-\x1f\x7f]/.test(detail)) return "";
+  // Force potentially formula-like input to be stored as literal text.
+  return /^[=+@-]/.test(detail) ? "'" + detail : detail;
+}
+
 function registerImpactReport_(data) {
   var email = registrationEmail_(data.email);
   if (!email || data.report !== REPORT_TITLE_2026 || typeof data.newsletterConsent !== "boolean") {
     return jsonOutput({ ok: false, error: "Invalid registration." });
   }
+  var version = data.registration === "impact-report-2026-v2" ? 2 : 1;
+  var details = [registrationDetail_(data.firstName), registrationDetail_(data.lastName), registrationDetail_(data.organization)];
+  if (version === 2 && details.some(function(value) { return !value; })) return jsonOutput({ ok: false, error: "All registration fields are required." });
   var sheet = ensureRegistrationSheet_();
   var optIn = data.newsletterConsent === true;
   var now = new Date();
@@ -220,17 +239,22 @@ function registerImpactReport_(data) {
   var recent = values.filter(function(row) { return new Date(row[0]).getTime() >= cutoff; });
   // Deduplicate repeat requests without changing previous consent, or sending another email.
   var prior = recent.filter(function(row) { return normalizeValue(row[1]) === email && row[3] === (optIn ? "Yes" : "No"); });
-  if (prior.length) return jsonOutput({ ok: true, registration: true, duplicate: true });
+  if (prior.length) {
+    if (version === 2 && prior[0].slice(10, 13).every(function(value) { return !value; })) {
+      sheet.getRange(values.indexOf(prior[0]) + 2, 11, 1, 3).setValues([details]);
+    }
+    return jsonOutput({ ok: true, registration: true, registrationVersion: version, duplicate: true });
+  }
   var token = optIn ? (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "") : "";
   var source = ["/impact/", "/stories/", "/stories/impact-report-2026/"].indexOf(data.page) >= 0 ? data.page : "Website";
-  sheet.appendRow([now, email, REPORT_TITLE_2026, optIn ? "Yes" : "No", optIn ? CONSENT_TEXT : "", source, "Queued", token ? confirmationHash_(token) : "", optIn ? "Pending email confirmation" : "Not requested", ""]);
+  sheet.appendRow([now, email, REPORT_TITLE_2026, optIn ? "Yes" : "No", optIn ? CONSENT_TEXT : "", source, "Queued", token ? confirmationHash_(token) : "", optIn ? "Pending email confirmation" : "Not requested", ""].concat(details));
   var row = sheet.getLastRow();
 
   // Record all genuine registrations even if mail quota is exhausted; the copy opens immediately.
   // The operator can deliver queued copies separately, never bulk-subscribe unconfirmed addresses.
   try {
     if (recent.length >= REPORT_MAIL_DAILY_CAP || MailApp.getRemainingDailyQuota() < 1) {
-      return jsonOutput({ ok: true, registration: true, delivery: "queued" });
+      return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "queued" });
     }
     var copy = "Thank you for your interest in Learn And Lunch.\n\nRead or download our 2026 Annual Impact Report here:\n" + REPORT_URL_2026;
     if (optIn) {
@@ -239,10 +263,10 @@ function registerImpactReport_(data) {
     copy += "\n\nLearn And Lunch\ninfo@learnandlunch.org";
     MailApp.sendEmail({ to: email, subject: "Your Learn And Lunch 2026 Impact Report", body: copy, name: "Learn And Lunch", replyTo: "info@learnandlunch.org" });
     sheet.getRange(row, 7).setValue("Sent");
-    return jsonOutput({ ok: true, registration: true, delivery: "sent" });
+    return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "sent" });
   } catch (error) {
     sheet.getRange(row, 7).setValue("Delivery review required");
-    return jsonOutput({ ok: true, registration: true, delivery: "queued" });
+    return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "queued" });
   }
 }
 

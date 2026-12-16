@@ -14,10 +14,11 @@
   const submitEmail = modal.getAttribute("data-submit-email") || "info@learnandlunch.org";
   const submitEndpoint = (modal.getAttribute("data-submit-endpoint") || "").trim();
   const STORAGE_KEY = "lnl-report-lead";
-  const ACCESS_PREFIX = "lnl-report-access:";
+  const ACCESS_PREFIX = "lnl-report-access-v2:";
   const inlineTrigger = document.querySelector("[data-report-inline]");
-  const details = form.querySelector("[data-dl-personal-details]");
-  const organization = form.querySelector("[data-dl-organization]");
+  const legacyHeading = form.querySelector("[data-dl-legacy-heading]");
+  const accessHeading = form.querySelector("[data-dl-access-heading]");
+  const requiredMarks = form.querySelectorAll("[data-dl-required]");
 
   function isReportAccess(trigger) {
     return trigger.hasAttribute("data-report-open");
@@ -54,7 +55,7 @@
     });
     if (!response.ok) throw new Error("Report access submission failed.");
     const result = await response.json();
-    if (result.ok !== true || result.registration !== true || result.ignored) throw new Error("Report access was not confirmed.");
+    if (result.ok !== true || result.registration !== true || result.registrationVersion !== 2 || result.ignored) throw new Error("Report access was not confirmed.");
   }
 
   let activeTrigger = null;
@@ -139,13 +140,13 @@
   function openModal(trigger) {
     activeTrigger = trigger;
     const access = isReportAccess(trigger);
-    // Only the email is requested for the report; retain existing framework fields.
-    details.style.display = access ? "none" : "";
-    organization.style.display = access ? "none" : "";
-    form.elements.firstName.required = !access;
-    ["firstName", "lastName", "organization"].forEach(function (name) {
-      form.elements[name].disabled = access;
+    legacyHeading.hidden = access;
+    accessHeading.hidden = !access;
+    form.elements.firstName.required = true;
+    ["lastName", "organization"].forEach(function (name) {
+      form.elements[name].required = access;
     });
+    requiredMarks.forEach(function (mark) { mark.hidden = !access; });
     form.querySelector("[data-dl-registration]").hidden = !access;
     form.elements.newsletterConsent.disabled = !access;
     form.elements.newsletterConsent.checked = false;
@@ -154,10 +155,10 @@
     success.hidden = true;
     submitting = false;
     submitBtn.disabled = false;
-    submitBtn.textContent = submitLabel;
+    submitBtn.textContent = access ? "Download Impact Report" : submitLabel;
     setError("");
     modal.showModal();
-    const first = form.querySelector(access ? 'input[name="email"]' : 'input[name="firstName"]');
+    const first = form.querySelector('input[name="firstName"]');
     if (first) first.focus();
   }
 
@@ -205,7 +206,7 @@
 
     if (!form.checkValidity()) {
       form.reportValidity();
-      setError(isReportAccess(activeTrigger) ? "Please enter a valid email address." : "Please add your first name and a valid email.");
+      setError(isReportAccess(activeTrigger) ? "Please complete all four fields and enter a valid email address." : "Please add your first name and a valid email.");
       return;
     }
 
@@ -224,7 +225,7 @@
     try {
       const payload = buildPayload(lead, activeTrigger, false);
       if (isReportAccess(activeTrigger)) {
-        payload.registration = "impact-report-2026-v1";
+        payload.registration = "impact-report-2026-v2";
         payload.newsletterConsent = data.get("newsletterConsent") === "yes";
         await postReportAccess(payload);
       } else if (submitEndpoint) {
@@ -235,7 +236,7 @@
     } catch (error) {
       submitting = false;
       submitBtn.disabled = false;
-      submitBtn.textContent = submitLabel;
+      submitBtn.textContent = isReportAccess(activeTrigger) ? "Download Impact Report" : submitLabel;
       setError("Something went wrong. Please try again or email " + submitEmail + ".");
       return;
     }

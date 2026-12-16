@@ -1,5 +1,6 @@
 const { escapeHtml, resolveAsset, resolveHomeHref, imageDimensionAttrs } = require("./utils");
 const { renderSeoHead } = require("./seo");
+const reportDownloadVersion = require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(require("node:path").join(__dirname, "../../js/report-download.js"))).digest("hex").slice(0, 12);
 
 const SOCIAL_ICONS = {
   TikTok:
@@ -229,7 +230,7 @@ function renderPage({
 }) {
   const pageScripts = scripts && scripts.length ? scripts.slice() : ["js/app.js"];
   const scriptTags = pageScripts
-    .map((script) => `<script src="${resolveAsset(depth, script)}" defer></script>`)
+    .map((script) => `<script src="${resolveAsset(depth, script)}${script === "js/report-download.js" ? "?v=" + reportDownloadVersion : ""}" defer></script>`)
     .join("\n    ");
   const bodyAttrs = bodyClass ? ` class="${bodyClass}"` : "";
 

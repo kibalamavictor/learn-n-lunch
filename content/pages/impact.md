@@ -11,7 +11,7 @@ downloadForm:
   headingPrefix: Register to receive the
   submitLabel: Register and open report
   consentNote: >-
-    Your email is recorded to deliver the report. Newsletter registration is optional
+    Your details are recorded to deliver the report. Newsletter registration is optional
     and requires your explicit consent.
   successTitle: Thank you! Your download is starting.
   successBody: 'If the PDF doesn''t open automatically, use the button below.'

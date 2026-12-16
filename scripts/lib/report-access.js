@@ -11,23 +11,24 @@ function renderDownloadModal(site, form = {}) {
 
     <form class="lnl-dl-form" data-dl-form novalidate>
       <h2 id="lnl-dl-title" class="lnl-dl-modal__title">
-        <span class="lnl-dl-modal__mark">${escapeHtml(markWord)}</span> ${escapeHtml(restWords.join(" "))} <span data-dl-report></span>
+        <span data-dl-legacy-heading><span class="lnl-dl-modal__mark">${escapeHtml(markWord)}</span> ${escapeHtml(restWords.join(" "))} <span data-dl-report></span></span>
+        <span data-dl-access-heading hidden>Complete the Form Below to Download Our Annual Impact Report</span>
       </h2>
 
       <div class="lnl-dl-form__grid" data-dl-personal-details>
         <label class="lnl-dl-field">
           <span>First name<span class="lnl-dl-field__req">*</span></span>
-          <input class="form-input" type="text" name="firstName" autocomplete="given-name" required>
+          <input class="form-input" type="text" name="firstName" maxlength="160" autocomplete="given-name" required>
         </label>
         <label class="lnl-dl-field">
-          <span>Last name</span>
-          <input class="form-input" type="text" name="lastName" autocomplete="family-name">
+          <span>Last name<span class="lnl-dl-field__req" data-dl-required hidden>*</span></span>
+          <input class="form-input" type="text" name="lastName" maxlength="160" autocomplete="family-name">
         </label>
       </div>
 
       <label class="lnl-dl-field" data-dl-organization>
-        <span>College or organization name</span>
-        <input class="form-input" type="text" name="organization" autocomplete="organization">
+        <span>College or organisation<span class="lnl-dl-field__req" data-dl-required hidden>*</span></span>
+        <input class="form-input" type="text" name="organization" maxlength="160" autocomplete="organization">
       </label>
 
       <label class="lnl-dl-field">
@@ -36,7 +37,6 @@ function renderDownloadModal(site, form = {}) {
       </label>
 
       <div data-dl-registration hidden>
-        <p>Enter your email to receive a link to the full 2026 Impact Report.</p>
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.92rem;">
           <input type="checkbox" name="newsletterConsent" value="yes" style="margin-top:4px;">
           <span>Also subscribe me to The Campus Update, Learn And Lunch's newsletter. I can unsubscribe at any time.</span>
