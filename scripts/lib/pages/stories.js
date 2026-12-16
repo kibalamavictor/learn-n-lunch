@@ -8,6 +8,7 @@ const {
   getPostSearchText
 } = require("../utils");
 const { renderPage } = require("../partials");
+const { renderDownloadModal, reportAccessAttrs } = require("../report-access");
 const { renderStoryCarousel } = require("../carousel");
 const {
   resolvePageSeo,
@@ -33,7 +34,7 @@ function renderFeaturedHero(depth, post) {
             <div class="makerere-lunch-content">
                 <h2 class="makerere-lunch-title">${escapeHtml(post.title)}</h2>
                 <p class="makerere-lunch-description">${escapeHtml(post.excerpt)}</p>
-                <a href="${getPostUrl(depth, post)}" class="makerere-lunch-cta-btn">
+                <a href="${getPostUrl(depth, post)}" class="makerere-lunch-cta-btn"${reportAccessAttrs(depth, post)}>
                 Read more
                 <span class="makerere-lunch-arrow"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span>
                 </a>
@@ -70,7 +71,7 @@ function renderCategoryFeatures(depth, posts) {
       <div class="stories-feature-copy">
         <h2>${escapeHtml(post.title)}</h2>
         ${index === 0 && post.excerpt && post.excerpt !== post.title ? `<p>${escapeHtml(post.excerpt)}</p>` : ''}
-        <a class="makerere-lunch-cta-btn" href="${getPostUrl(depth, post)}">Read more<span class="visually-hidden">: ${escapeHtml(post.readMoreTitle || post.title)}</span> <span class="makerere-lunch-arrow" aria-hidden="true"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+        <a class="makerere-lunch-cta-btn" href="${getPostUrl(depth, post)}"${reportAccessAttrs(depth, post)}>Read more<span class="visually-hidden">: ${escapeHtml(post.readMoreTitle || post.title)}</span> <span class="makerere-lunch-arrow" aria-hidden="true"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
       </div>
     </article>`).join('')}</div>`;
 }
@@ -95,9 +96,10 @@ function renderCategorySection(depth, { categorySlug, title, posts, carouselId }
   </div>`;
 }
 
-function renderStories({ site, page, publishedPosts }) {
+function renderStories({ site, page, publishedPosts, reportAccessForm, reportAccessFile }) {
   const depth = 1;
   const listingPosts = publishedPosts.map(post => ({
+    reportAccess: Boolean(reportAccessForm && post.reportPdf === reportAccessFile),
     ...post,
     excerpt: page.storyExcerpts?.[post.slug] || post.excerpt,
     readMoreTitle: page.storyReadMoreTitles?.[post.slug]
@@ -191,7 +193,8 @@ function renderStories({ site, page, publishedPosts }) {
   ${recentsSection}
 
   ${categorySections}
-</section>`;
+</section>
+${reportAccessForm ? renderDownloadModal(site, reportAccessForm) : ""}`;
 
   const seo = resolvePageSeo({
     site,
@@ -233,6 +236,7 @@ function renderStories({ site, page, publishedPosts }) {
       ])
     ].filter(Boolean),
     activePath: "/stories",
+    ...(reportAccessForm ? { scripts: ["js/app.js", "js/report-download.js"] } : {}),
     footerCta: {
       title: "BE PART OF THE MOVEMENT.",
       buttonLabel: "Donate Now",

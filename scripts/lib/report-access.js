@@ -1,4 +1,4 @@
-const { escapeHtml } = require("./utils");
+const { escapeHtml, resolveAsset } = require("./utils");
 
 function renderDownloadModal(site, form = {}) {
   const prefix = form.headingPrefix || "Enter your email to access";
@@ -35,6 +35,14 @@ function renderDownloadModal(site, form = {}) {
         <input class="form-input" type="email" name="email" autocomplete="email" required>
       </label>
 
+      <div data-dl-registration hidden>
+        <p>Enter your email to receive a link to the full 2026 Impact Report.</p>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.92rem;">
+          <input type="checkbox" name="newsletterConsent" value="yes" style="margin-top:4px;">
+          <span>Also subscribe me to The Campus Update, Learn And Lunch's newsletter. I can unsubscribe at any time.</span>
+        </label>
+      </div>
+
       <input type="text" name="_gotcha" class="lnl-dl-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
       <button type="submit" class="lnl-mn-download lnl-dl-form__submit">${escapeHtml(form.submitLabel || "Submit")}</button>
@@ -51,4 +59,10 @@ function renderDownloadModal(site, form = {}) {
   </dialog>`;
 }
 
-module.exports = { renderDownloadModal };
+function reportAccessAttrs(depth, post) {
+  return post?.reportAccess && post.reportPdf
+    ? ` data-report-download data-report-open data-report-pdf="${escapeHtml(resolveAsset(depth, post.reportPdf))}" data-report-title="${escapeHtml(post.title)}"`
+    : "";
+}
+
+module.exports = { renderDownloadModal, reportAccessAttrs };

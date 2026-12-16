@@ -120,7 +120,7 @@ function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}
         <div class="makerere-lunch-content">
           <h2 class="makerere-lunch-title">${escapeHtml(report.heading || reportPost.title)}</h2>
           <p class="makerere-lunch-description">${escapeHtml(report.description || reportPost.excerpt)}</p>
-          <a href="${escapeHtml(getPostUrl(depth, reportPost))}" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-title="${escapeHtml(reportPost.title)}">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+          <a href="${escapeHtml(getPostUrl(depth, reportPost))}" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-pdf="${escapeHtml(resolveAsset(depth, reportPost.reportPdf))}" data-report-title="${escapeHtml(reportPost.title)}">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
         </div>
       </div>
     </article>` : "";

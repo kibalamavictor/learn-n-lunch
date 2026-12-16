@@ -120,7 +120,7 @@
             <div class="makerere-lunch-content">
                 <h2 class="makerere-lunch-title">2026 Annual Impact Report</h2>
                 <p class="makerere-lunch-description">A year of student-led action, direct food support, institutional engagement and national advocacy towards building food-secure universities in Uganda.</p>
-                <a href="../stories/impact-report-2026/" class="makerere-lunch-cta-btn">
+                <a href="../stories/impact-report-2026/" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-pdf="../assets/uploads/impact-report-2026.pdf" data-report-title="2026 Annual Impact Report">
                 Read more
                 <span class="makerere-lunch-arrow"><img src="../pixelated-arrow.svg" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span>
                 </a>
@@ -149,7 +149,7 @@
               <span class="mm-tag mm-tag--reports" style="background:#61cdbb;"></span>
               <div class="mm-box">
                 <p class="mm-head">A year of student-led action, direct food support, institutional engagement and national advocacy towards building food-secure universities in Uganda.</p>
-                <a href="../stories/impact-report-2026/" class="mm-cta">Read more<span class="visually-hidden">: 2026 Annual Impact Report</span> <span aria-hidden="true"><img src="../pixelated-arrow.svg" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+                <a href="../stories/impact-report-2026/" class="mm-cta" data-report-download data-report-open data-report-pdf="../assets/uploads/impact-report-2026.pdf" data-report-title="2026 Annual Impact Report">Read more<span class="visually-hidden">: 2026 Annual Impact Report</span> <span aria-hidden="true"><img src="../pixelated-arrow.svg" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
               </div>
             </article>
 
@@ -381,7 +381,7 @@
       <div class="stories-feature-copy">
         <h2>2026 Annual Impact Report</h2>
         <p>A year of student-led action, direct food support, institutional engagement and national advocacy towards building food-secure universities in Uganda.</p>
-        <a class="makerere-lunch-cta-btn" href="../stories/impact-report-2026/">Read more<span class="visually-hidden">: 2026 Annual Impact Report</span> <span class="makerere-lunch-arrow" aria-hidden="true"><img src="../pixelated-arrow.svg" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+        <a class="makerere-lunch-cta-btn" href="../stories/impact-report-2026/" data-report-download data-report-open data-report-pdf="../assets/uploads/impact-report-2026.pdf" data-report-title="2026 Annual Impact Report">Read more<span class="visually-hidden">: 2026 Annual Impact Report</span> <span class="makerere-lunch-arrow" aria-hidden="true"><img src="../pixelated-arrow.svg" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
       </div>
     </article></div>
     
@@ -405,7 +405,7 @@
               <span class="mm-tag mm-tag--reports" style="background:#61cdbb;"></span>
               <div class="mm-box">
                 <p class="mm-head">A year of student-led action, direct food support, institutional engagement and national advocacy towards building food-secure universities in Uganda.</p>
-                <a href="../stories/impact-report-2026/" class="mm-cta">Read more<span class="visually-hidden">: 2026 Annual Impact Report</span> <span aria-hidden="true"><img src="../pixelated-arrow.svg" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+                <a href="../stories/impact-report-2026/" class="mm-cta" data-report-download data-report-open data-report-pdf="../assets/uploads/impact-report-2026.pdf" data-report-title="2026 Annual Impact Report">Read more<span class="visually-hidden">: 2026 Annual Impact Report</span> <span aria-hidden="true"><img src="../pixelated-arrow.svg" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
               </div>
             </article>
           </div>
@@ -525,6 +525,58 @@
   </section>
   </div>
 </section>
+
+  <dialog class="lnl-dl-modal" id="lnl-report-download" aria-labelledby="lnl-dl-title" data-submit-email="info@learnandlunch.org" data-submit-endpoint="https://script.google.com/macros/s/AKfycbw2gX7LQnBztXSgfu6q_5w0de-eNLDTxHCSBoErjvzfL0LNC_puW91dA50rVxI9Ps50/exec">
+    <button type="button" class="lnl-dl-modal__close" data-dl-close aria-label="Close">&times;</button>
+
+    <form class="lnl-dl-form" data-dl-form novalidate>
+      <h2 id="lnl-dl-title" class="lnl-dl-modal__title">
+        <span class="lnl-dl-modal__mark">Register</span> to receive the <span data-dl-report></span>
+      </h2>
+
+      <div class="lnl-dl-form__grid" data-dl-personal-details>
+        <label class="lnl-dl-field">
+          <span>First name<span class="lnl-dl-field__req">*</span></span>
+          <input class="form-input" type="text" name="firstName" autocomplete="given-name" required>
+        </label>
+        <label class="lnl-dl-field">
+          <span>Last name</span>
+          <input class="form-input" type="text" name="lastName" autocomplete="family-name">
+        </label>
+      </div>
+
+      <label class="lnl-dl-field" data-dl-organization>
+        <span>College or organization name</span>
+        <input class="form-input" type="text" name="organization" autocomplete="organization">
+      </label>
+
+      <label class="lnl-dl-field">
+        <span>Email<span class="lnl-dl-field__req">*</span></span>
+        <input class="form-input" type="email" name="email" autocomplete="email" required>
+      </label>
+
+      <div data-dl-registration hidden>
+        <p>Enter your email to receive a link to the full 2026 Impact Report.</p>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.92rem;">
+          <input type="checkbox" name="newsletterConsent" value="yes" style="margin-top:4px;">
+          <span>Also subscribe me to The Campus Update, Learn And Lunch's newsletter. I can unsubscribe at any time.</span>
+        </label>
+      </div>
+
+      <input type="text" name="_gotcha" class="lnl-dl-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+      <button type="submit" class="lnl-mn-download lnl-dl-form__submit">Register and open report</button>
+      <p class="lnl-dl-form__error" data-dl-error role="alert"></p>
+      <p class="lnl-dl-form__note" data-dl-consent>Your email is recorded to deliver the report. Newsletter registration is optional and requires your explicit consent.</p>
+    </form>
+
+    <div class="lnl-dl-success" data-dl-success hidden>
+      <span class="lnl-mn-chip lnl-mn-chip--green" aria-hidden="true"></span>
+      <h2 class="lnl-dl-modal__title" tabindex="-1" data-dl-success-title>Thank you! Your download is starting.</h2>
+      <p>If the PDF doesn't open automatically, use the button below.</p>
+      <a class="lnl-mn-download" href="#" download data-dl-again>Download again</a>
+    </div>
+  </dialog>
 </main>
 
 <section class="footer-cta-section">
@@ -602,5 +654,6 @@
     </div>
 </footer>
     <script src="../js/app.js" defer></script>
+    <script src="../js/report-download.js" defer></script>
 </body>
 </html>

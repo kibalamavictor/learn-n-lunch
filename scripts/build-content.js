@@ -101,7 +101,9 @@ async function build() {
     renderStories({
       site,
       page: pages.stories,
-      publishedPosts: publishedBlogPosts
+      publishedPosts: publishedBlogPosts,
+      reportAccessForm: pages.impact.downloadForm,
+      reportAccessFile: pages.impact.impactReport?.file
     })
   );
 

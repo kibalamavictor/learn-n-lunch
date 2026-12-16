@@ -300,7 +300,7 @@
         <div class="makerere-lunch-content">
           <h2 class="makerere-lunch-title">2026 Annual Impact Report</h2>
           <p class="makerere-lunch-description">Explore our year of student-led action, direct food assistance, national advocacy, research and partnerships, and discover our priorities for building food-secure universities.</p>
-          <a href="../stories/impact-report-2026/" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-title="2026 Annual Impact Report">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="../pixelated-arrow.svg" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
+          <a href="../stories/impact-report-2026/" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-pdf="../assets/uploads/impact-report-2026.pdf" data-report-title="2026 Annual Impact Report">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="../pixelated-arrow.svg" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
         </div>
       </div>
     </article>
@@ -325,7 +325,7 @@
 
     <form class="lnl-dl-form" data-dl-form novalidate>
       <h2 id="lnl-dl-title" class="lnl-dl-modal__title">
-        <span class="lnl-dl-modal__mark">Enter</span> your email to access <span data-dl-report></span>
+        <span class="lnl-dl-modal__mark">Register</span> to receive the <span data-dl-report></span>
       </h2>
 
       <div class="lnl-dl-form__grid" data-dl-personal-details>
@@ -349,11 +349,19 @@
         <input class="form-input" type="email" name="email" autocomplete="email" required>
       </label>
 
+      <div data-dl-registration hidden>
+        <p>Enter your email to receive a link to the full 2026 Impact Report.</p>
+        <label style="display:flex;gap:10px;align-items:flex-start;font-size:0.92rem;">
+          <input type="checkbox" name="newsletterConsent" value="yes" style="margin-top:4px;">
+          <span>Also subscribe me to The Campus Update, Learn And Lunch's newsletter. I can unsubscribe at any time.</span>
+        </label>
+      </div>
+
       <input type="text" name="_gotcha" class="lnl-dl-form__honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-      <button type="submit" class="lnl-mn-download lnl-dl-form__submit">Continue to report</button>
+      <button type="submit" class="lnl-mn-download lnl-dl-form__submit">Register and open report</button>
       <p class="lnl-dl-form__error" data-dl-error role="alert"></p>
-      <p class="lnl-dl-form__note" data-dl-consent>Your email is used to record access to this report. Submitting this form does not subscribe you to our newsletter.</p>
+      <p class="lnl-dl-form__note" data-dl-consent>Your email is recorded to deliver the report. Newsletter registration is optional and requires your explicit consent.</p>
     </form>
 
     <div class="lnl-dl-success" data-dl-success hidden>

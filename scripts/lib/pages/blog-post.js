@@ -36,16 +36,12 @@ function renderPdfReportSection({ post, depth, gated }) {
           class="pdf-report-frame"
         ></iframe>
       </div>`;
-  return `<div class="pdf-report-section">
-    ${introHtml}
-    ${gated ? `<div data-report-gate>
-      <p>Enter your email to access the full report.</p>
-      <button type="button" class="pdf-report-btn" data-report-download data-report-open data-report-inline data-report-title="${escapeHtml(post.title)}">Read the report</button>
-      <noscript><p>Enable JavaScript to access the report or contact info@learnandlunch.org.</p></noscript>
-    </div>
-    <div data-report-viewer></div>
-    <template data-report-content>${viewer}</template>` : viewer}
+  if (gated) return `<div class="pdf-report-section">
+      <img src="${escapeHtml(resolveAsset(depth, post.coverImage))}" alt="${escapeHtml(post.coverImageAlt || post.title)}" style="width:100%;height:auto;display:block;margin-bottom:24px">
+      <button type="button" class="pdf-report-btn" data-report-download data-report-open data-report-inline data-report-pdf="${escapeHtml(pdfUrl)}" data-report-title="${escapeHtml(post.title)}">Read the full report</button>
+      <noscript><p>Enable JavaScript to register for the report or contact info@learnandlunch.org.</p></noscript>
     </div>`;
+  return `<div class="pdf-report-section">${introHtml}${viewer}</div>`;
 }
 
 function renderBlogPost({ site, post, relatedPosts, reportAccessForm }) {

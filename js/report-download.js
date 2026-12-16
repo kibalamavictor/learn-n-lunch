@@ -23,30 +23,24 @@
     return trigger.hasAttribute("data-report-open");
   }
 
-  function reportPath(trigger) {
-    return trigger.hasAttribute("data-report-inline")
-      ? window.location.pathname
-      : new URL(trigger.href, window.location.href).pathname;
+  function reportUrl(trigger) {
+    const url = new URL(trigger.getAttribute("data-report-pdf"), window.location.href);
+    if (url.origin !== window.location.origin || !url.pathname.endsWith(".pdf")) throw new Error("Invalid report URL");
+    return url;
   }
 
   function hasAccess(trigger) {
-    try { return sessionStorage.getItem(ACCESS_PREFIX + reportPath(trigger)) === "1"; }
+    try { return sessionStorage.getItem(ACCESS_PREFIX + reportUrl(trigger).pathname) === "registered"; }
     catch (error) { return false; }
   }
 
   function rememberAccess(trigger) {
-    try { sessionStorage.setItem(ACCESS_PREFIX + reportPath(trigger), "1"); }
-    catch (error) { /* The inline page can still be unlocked without storage. */ }
+    try { sessionStorage.setItem(ACCESS_PREFIX + reportUrl(trigger).pathname, "registered"); }
+    catch (error) { /* The PDF still opens. */ }
   }
 
-  function revealReport() {
-    const template = document.querySelector("[data-report-content]");
-    const viewer = document.querySelector("[data-report-viewer]");
-    const gate = document.querySelector("[data-report-gate]");
-    if (!template || !viewer || !gate) return;
-    if (!viewer.firstChild) viewer.appendChild(template.content.cloneNode(true));
-    gate.hidden = true;
-    modal.close();
+  function openReport(trigger) {
+    window.location.assign(reportUrl(trigger).href);
   }
 
   async function postReportAccess(payload) {
@@ -60,7 +54,7 @@
     });
     if (!response.ok) throw new Error("Report access submission failed.");
     const result = await response.json();
-    if (result.ok !== true || result.ignored) throw new Error("Report access was not confirmed.");
+    if (result.ok !== true || result.registration !== true || result.ignored) throw new Error("Report access was not confirmed.");
   }
 
   let activeTrigger = null;
@@ -152,6 +146,9 @@
     ["firstName", "lastName", "organization"].forEach(function (name) {
       form.elements[name].disabled = access;
     });
+    form.querySelector("[data-dl-registration]").hidden = !access;
+    form.elements.newsletterConsent.disabled = !access;
+    form.elements.newsletterConsent.checked = false;
     reportLabel.textContent = trigger.getAttribute("data-report-title") || "report";
     form.hidden = false;
     success.hidden = true;
@@ -169,8 +166,7 @@
       if (isReportAccess(trigger)) {
         event.preventDefault();
         if (hasAccess(trigger)) {
-          if (trigger.hasAttribute("data-report-inline")) revealReport();
-          else window.location.assign(trigger.href);
+          openReport(trigger);
         } else {
           openModal(trigger);
         }
@@ -228,6 +224,8 @@
     try {
       const payload = buildPayload(lead, activeTrigger, false);
       if (isReportAccess(activeTrigger)) {
+        payload.registration = "impact-report-2026-v1";
+        payload.newsletterConsent = data.get("newsletterConsent") === "yes";
         await postReportAccess(payload);
       } else if (submitEndpoint) {
         await postToSheet(payload);
@@ -245,8 +243,7 @@
     if (isReportAccess(activeTrigger)) {
       rememberAccess(activeTrigger);
       form.reset();
-      if (activeTrigger.hasAttribute("data-report-inline")) revealReport();
-      else window.location.assign(activeTrigger.href);
+      openReport(activeTrigger);
       return;
     }
 
@@ -261,7 +258,7 @@
   });
 
   if (inlineTrigger) {
-    if (hasAccess(inlineTrigger)) revealReport();
+    if (hasAccess(inlineTrigger)) openReport(inlineTrigger);
     else openModal(inlineTrigger);
   }
 })();

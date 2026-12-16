@@ -8,11 +8,11 @@ seoDescription: >-
 ogImage: >-
   https://res.cloudinary.com/jxgiku8t/image/upload/v1792673952/learn-and-lunch-food-security-summit-2026_-96.jpg
 downloadForm:
-  headingPrefix: Enter your email to access
-  submitLabel: Continue to report
+  headingPrefix: Register to receive the
+  submitLabel: Register and open report
   consentNote: >-
-    Your email is used to record access to this report. Submitting this form
-    does not subscribe you to our newsletter.
+    Your email is recorded to deliver the report. Newsletter registration is optional
+    and requires your explicit consent.
   successTitle: Thank you! Your download is starting.
   successBody: 'If the PDF doesn''t open automatically, use the button below.'
   againLabel: Download again
