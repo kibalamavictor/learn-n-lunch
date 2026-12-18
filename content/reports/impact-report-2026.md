@@ -2,20 +2,20 @@
 isActive: true
 title: 2026 Annual Impact Report
 slug: impact-report-2026
-excerpt: >-
-  A year of student-led action, direct food support, institutional engagement
-  and national advocacy towards building food-secure universities in Uganda.
+excerpt: A year of student-led action, direct food support, institutional
+  engagement and national advocacy towards building food-secure universities in
+  Uganda.
 coverImage: /assets/uploads/impact-report-2026-cover.jpg
 coverImageAlt: Learn And Lunch 2026 Impact Report cover, Building Food-Secure Universities
 author: Learn And Lunch
-reportPdf: /assets/uploads/impact-report-2026.pdf
+reportPdf: https://drive.google.com/file/d/1m1uC9rvQOZbultrGcZ4MnZ07CyX0Zi0M/view?usp=sharing
 reportPdfLabel: Learn And Lunch 2026 Annual Impact Report (PDF)
 status: published
-publishedAt: '2026-12-16T09:00:00+03:00'
+publishedAt: 2026-12-16T09:00:00+03:00
 seoTitle: 2026 Annual Impact Report | Learn And Lunch
-seoDescription: >-
-  Explore Learn And Lunch's 2026 progress in student food security, student
-  leadership, direct assistance, research, partnerships and national advocacy.
+seoDescription: Explore Learn And Lunch's 2026 progress in student food
+  security, student leadership, direct assistance, research, partnerships and
+  national advocacy.
 ogImage: /assets/uploads/impact-report-2026-cover.jpg
 ---
 
