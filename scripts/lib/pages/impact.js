@@ -86,10 +86,13 @@ function renderImpactDownloadCard({
   description,
   buttonLabel,
   file,
+  reportPageUrl,
   squares
 }) {
   const fileSrc = file ? resolveAsset(depth, String(file).replace(/^\//, "")) : "";
-  const downloadBtn = fileSrc
+  const downloadBtn = reportPageUrl
+    ? `<a class="lnl-mn-download" href="${escapeHtml(reportPageUrl)}"><span>${escapeHtml(buttonLabel || "Read the Report")}</span></a>`
+    : fileSrc
     ? `<a class="lnl-mn-download" href="${escapeHtml(fileSrc)}" download data-report-download data-report-title="${escapeHtml(heading)}">
           <span>${escapeHtml(buttonLabel || "Download")}</span>
         </a>`
@@ -111,24 +114,9 @@ function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}
   const report = impactReport || {};
   const reportPost = publishedPosts.find((post) => report.file && post.reportPdf === report.file);
 
-  const reportCard = reportPost ? `
-    <article class="st-hero-container" aria-label="Annual impact report">
-      <div class="makerere-lunch-section">
-        <div class="makerere-lunch-image-wrapper">
-          <img src="${escapeHtml(resolveAsset(depth, reportPost.coverImage))}" alt="${escapeHtml(reportPost.coverImageAlt || reportPost.title)}" loading="lazy">
-        </div>
-        <div class="makerere-lunch-content">
-          <h2 class="makerere-lunch-title">${escapeHtml(report.heading || reportPost.title)}</h2>
-          <p class="makerere-lunch-description">${escapeHtml(report.description || reportPost.excerpt)}</p>
-          <a href="${escapeHtml(getPostUrl(depth, reportPost))}" class="makerere-lunch-cta-btn" data-report-download data-report-open data-report-pdf="${escapeHtml(resolveAsset(depth, reportPost.reportPdf))}" data-report-title="${escapeHtml(reportPost.title)}">Read more <span class="makerere-lunch-arrow" aria-hidden="true"><img src="${resolveAsset(depth, "pixelated-arrow.svg")}" class="arrow-move" alt="" style="width: 18px; padding-top: 7px;"/></span></a>
-        </div>
-      </div>
-    </article>` : "";
-
   return `
-  <section id="lnl-more-next" class="lnl-more-next" aria-label="Strategic framework and impact report">
-    ${reportCard}
-    <div class="lnl-mn-grid"${reportPost ? ' style="grid-template-columns:1fr;"' : ""}>
+  <section id="lnl-more-next" class="lnl-more-next" aria-label="Download strategic framework and impact report">
+    <div class="lnl-mn-grid">
       ${renderImpactDownloadCard({
         depth,
         variant: "framework",
@@ -139,15 +127,17 @@ function renderImpactDownloads(depth, strategicFramework = {}, impactReport = {}
         squares: `<span class="lnl-mn-sq lnl-mn-sq--tl" aria-hidden="true"></span>
         <span class="lnl-mn-sq lnl-mn-sq--br" aria-hidden="true"></span>`
       })}
-      ${!reportPost ? renderImpactDownloadCard({
+
+      ${renderImpactDownloadCard({
         depth,
         variant: "report",
-        heading: report.heading || "Impact and Learning Report",
+        heading: report.heading || "Impact Report 2025",
         description: report.description || "",
         buttonLabel: report.buttonLabel || "Download Report",
         file: report.file,
+        reportPageUrl: reportPost ? getPostUrl(depth, reportPost) : "",
         squares: `<span class="lnl-mn-sq lnl-mn-sq--br" aria-hidden="true"></span>`
-      }) : ""}
+      })}
     </div>
   </section>`;
 }

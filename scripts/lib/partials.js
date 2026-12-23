@@ -140,7 +140,6 @@ function renderFooterCta({ depth, cta, extraClass = "" }) {
                 </div>
             </div>
         </div>
-        <hr>
     </div>
 </section>`;
 }

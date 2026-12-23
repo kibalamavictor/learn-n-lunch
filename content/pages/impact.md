@@ -54,7 +54,7 @@ impactReport:
   description: >-
     Explore our year of student-led action, direct food assistance, national advocacy,
     research and partnerships, and discover our priorities for building food-secure universities.
-  buttonLabel: Read more
+  buttonLabel: Read the Report
   file: /assets/uploads/learn-and-lunch-2026-impact-report.pdf
 footerCta:
   title: HELP BUILD FOOD-SECURE UNIVERSITIES
