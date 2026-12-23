@@ -45,7 +45,6 @@ function doPost(e) {
   lock.waitLock(15000);
 
   try {
-    setupWorkbook();
     if (e && e.parameter && e.parameter.confirmToken) return confirmNewsletter_(e.parameter.confirmToken);
 
     if (!e || !e.postData || !e.postData.contents) {
@@ -59,6 +58,7 @@ function doPost(e) {
 
     if (data.registration === "impact-report-2026-v1" || data.registration === "impact-report-2026-v2") return registerImpactReport_(data);
 
+    setupWorkbook(); // Legacy download path only.
     var sheet = reportWorkbook_().getSheetByName(DOWNLOADS_TAB);
     if (isRecentDuplicate(sheet, data)) {
       return jsonOutput({ ok: true, duplicate: true });
@@ -181,7 +181,7 @@ function jsonOutput(payload) {
 // A confirmed opt-in is queued for reconciliation, never automatically reactivated.
 var REGISTRATION_TAB = "Report Registrations";
 var REPORT_TITLE_2026 = "2026 Annual Impact Report";
-var REPORT_URL_2026 = "https://www.learnandlunch.org/assets/uploads/impact-report-2026.pdf";
+var REPORT_URL_2026 = "https://www.learnandlunch.org/assets/uploads/learn-and-lunch-2026-impact-report.pdf";
 var REGISTRATION_HEADERS = ["Submitted", "Email", "Report", "Newsletter opt-in", "Consent wording", "Source", "Delivery status", "Confirmation hash", "Newsletter status", "Confirmed at", "First name", "Last name", "College / organisation"];
 var CONSENT_TEXT = "Also subscribe me to The Campus Update, Learn And Lunch's newsletter. I can unsubscribe at any time.";
 var REPORT_MAIL_DAILY_CAP = 80;
@@ -245,10 +245,15 @@ function registerImpactReport_(data) {
     }
     return jsonOutput({ ok: true, registration: true, registrationVersion: version, duplicate: true });
   }
-  var token = optIn ? (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "") : "";
+  var asyncDelivery = PropertiesService.getScriptProperties().getProperty("REPORT_ASYNC_DELIVERY") === "YES";
+  var token = optIn && !asyncDelivery ? (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "") : "";
   var source = ["/impact/", "/stories/", "/stories/impact-report-2026/"].indexOf(data.page) >= 0 ? data.page : "Website";
-  sheet.appendRow([now, email, REPORT_TITLE_2026, optIn ? "Yes" : "No", optIn ? CONSENT_TEXT : "", source, "Queued", token ? confirmationHash_(token) : "", optIn ? "Pending email confirmation" : "Not requested", ""].concat(details));
+  sheet.appendRow([now, email, REPORT_TITLE_2026, optIn ? "Yes" : "No", optIn ? CONSENT_TEXT : "", source, asyncDelivery ? "Auto queued" : "Queued", token ? confirmationHash_(token) : "", optIn ? "Pending email confirmation" : "Not requested", ""].concat(details));
   var row = sheet.getLastRow();
+  if (asyncDelivery) {
+    SpreadsheetApp.flush();
+    return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "queued" });
+  }
 
   // Record all genuine registrations even if mail quota is exhausted; the copy opens immediately.
   // The operator can deliver queued copies separately, never bulk-subscribe unconfirmed addresses.
@@ -265,6 +270,53 @@ function registerImpactReport_(data) {
     sheet.getRange(row, 7).setValue("Delivery review required");
     return jsonOutput({ ok: true, registration: true, registrationVersion: version, delivery: "queued" });
   }
+}
+
+// Enable only after the owner installs the recurring delivery trigger.
+// This worker touches only new Auto queued registrations, not legacy or uncertain sends.
+var REPORT_CONFIRM_ENDPOINT = "https://script.google.com/macros/s/AKfycbw2gX7LQnBztXSgfu6q_5w0de-eNLDTxHCSBoErjvzfL0LNC_puW91dA50rVxI9Ps50/exec";
+
+function deliverPendingReportEmails() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty("REPORT_ASYNC_DELIVERY") !== "YES") return;
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(100)) return;
+  var claimed = [], sheet;
+  try {
+    sheet = ensureRegistrationSheet_();
+    var rows = sheet.getDataRange().getValues();
+    var day = Utilities.formatDate(new Date(), TIMEZONE, "yyyy-MM-dd");
+    var countKey = "REPORT_DELIVERY_COUNT_" + day;
+    var count = Number(props.getProperty(countKey) || 0);
+    var limit = Math.min(5, REPORT_MAIL_DAILY_CAP - count, MailApp.getRemainingDailyQuota());
+    if (limit < 1) return;
+    for (var i = 1; i < rows.length && claimed.length < limit; i++) {
+      var row = rows[i];
+      if (row[6] !== "Auto queued") continue;
+      if (Date.now() - new Date(row[0]).getTime() > 7 * 24 * 60 * 60 * 1000 || !registrationEmail_(row[1])) {
+        sheet.getRange(i + 1, 7).setValue("Delivery review required");
+        continue;
+      }
+      var token = row[3] === "Yes" && row[8] === "Pending email confirmation" ? (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, "") : "";
+      // Persist the claim and token hash before the send. Never retry uncertain sends automatically.
+      sheet.getRange(i + 1, 7, 1, 2).setValues([["Sending - review if stalled", token ? confirmationHash_(token) : ""]]);
+      claimed.push({ row: i + 1, email: row[1], firstName: row[10] || "", token: token });
+    }
+    if (claimed.length) {
+      props.setProperty(countKey, String(count + claimed.length));
+      SpreadsheetApp.flush();
+    }
+  } finally { lock.releaseLock(); }
+  claimed.forEach(function(item) {
+    try {
+      var url = item.token ? REPORT_CONFIRM_ENDPOINT + "?confirmToken=" + encodeURIComponent(item.token) : "";
+      var copy = reportMailContent_(item.firstName, url);
+      MailApp.sendEmail({ to: item.email, subject: "Your Learn And Lunch 2026 Impact Report is here", body: copy.body, htmlBody: copy.htmlBody, name: "Learn And Lunch", replyTo: "info@learnandlunch.org" });
+      sheet.getRange(item.row, 7).setValue("Sent");
+    } catch (error) {
+      sheet.getRange(item.row, 7).setValue("Delivery review required");
+    }
+  });
 }
 
 function reportMailEscape_(value) {
@@ -284,7 +336,7 @@ function reportMailContent_(firstName, confirmationUrl) {
     body += "\n\nStay connected with The Campus Update\nYou also asked to receive our newsletter, with stories, research and updates from our campuses. Please confirm your subscription here:\n" + confirmationUrl + "\n\nYour report is already yours to read. If you did not request the newsletter, you can simply ignore this confirmation.";
     confirmSection = '<tr><td bgcolor="#7be4d3" style="padding:25px 28px;border-top:2px solid #111;border-bottom:2px solid #111"><h2 style="font-size:24px;line-height:1.2;margin:0 0 12px">Stay connected with The Campus Update.</h2><p style="margin:0 0 18px;font-size:16px;line-height:1.55">You also asked to receive our newsletter, with stories, research and updates from our campuses. Confirm your email to complete your subscription.</p>' + button(confirmationUrl, "Confirm my subscription", "#ffffff") + '<p style="font-size:13px;line-height:1.5;margin:16px 0 0">Your report is already yours to read. If you did not request the newsletter, simply ignore this confirmation.</p></td></tr>';
   }
-  body += "\n\nThank you for being part of the conversation.\nWarmly,\nThe Learn And Lunch team\nEnding campus hunger. Unlocking student success.\nhttps://www.learnandlunch.org/\ninfo@learnandlunch.org";
+  body += "\n\nThank you for being part of the conversation.\nWarmly,\nThe Learn And Lunch team\nEnding campus hunger. Unlocking student success.\nhttps://www.learnandlunch.org/\ninfo@learnandlunch.org\n\nFollow us:\nLinkedIn: https://www.linkedin.com/company/learn-n-lunch/\nInstagram: https://www.instagram.com/learnnlunch/\nTikTok: https://www.tiktok.com/@learn.n.lunch";
   var html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Your 2026 Annual Impact Report</title></head><body style="margin:0;padding:0;background:#f2f2f2;color:#111;font-family:Arial,Helvetica,sans-serif">' +
     '<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f2f2f2"><tr><td align="center" style="padding:20px 8px"><table role="presentation" width="600" cellspacing="0" cellpadding="0" bgcolor="#ffffff" style="width:100%;max-width:600px;border:2px solid #111">' +
     '<tr><td bgcolor="#111111" style="padding:20px 28px"><a href="https://www.learnandlunch.org/"><img src="https://www.learnandlunch.org/logo.png" width="119" alt="Learn And Lunch" style="display:block;width:119px;height:auto;border:0;color:#fff"></a></td></tr>' +
@@ -292,7 +344,7 @@ function reportMailContent_(firstName, confirmationUrl) {
     '<tr><td><a href="' + REPORT_URL_2026 + '"><img src="https://www.learnandlunch.org/assets/uploads/impact-report-2026-cover.jpg" width="596" alt="2026 Annual Impact Report: Building Food-Secure Universities" style="display:block;width:100%;max-width:596px;height:auto;border:0"></a></td></tr>' +
     '<tr><td style="padding:26px 28px;font-size:16px;line-height:1.6"><p style="margin:0 0 16px;font-weight:bold">' + reportMailEscape_(greeting) + '</p><p style="margin:0 0 16px">' + intro + '</p><p style="margin:0 0 22px">' + message + '</p>' + button(REPORT_URL_2026, "Read the Impact Report", "#F5B800") + '</td></tr>' + confirmSection +
     '<tr><td style="padding:24px 28px;font-size:16px;line-height:1.6"><p style="margin:0 0 14px">Thank you for being part of the conversation.</p><p style="margin:0">Warmly,<br><strong>The Learn And Lunch team</strong></p></td></tr>' +
-    '<tr><td bgcolor="#111111" style="padding:20px 28px;color:#fff;font-size:13px;line-height:1.6"><strong>Ending campus hunger. Unlocking student success.</strong><p style="margin:10px 0 0"><a href="https://www.learnandlunch.org/" style="color:#fff">learnandlunch.org</a> &nbsp;|&nbsp; <a href="mailto:info@learnandlunch.org" style="color:#fff">info@learnandlunch.org</a></p><p style="margin:10px 0 0">You received this email because you requested a copy of our report.</p></td></tr></table></td></tr></table></body></html>';
+    '<tr><td bgcolor="#111111" style="padding:20px 28px;color:#fff;font-size:13px;line-height:1.6"><strong>Ending campus hunger. Unlocking student success.</strong><p style="margin:10px 0 0"><a href="https://www.learnandlunch.org/" style="color:#fff">learnandlunch.org</a> &nbsp;|&nbsp; <a href="mailto:info@learnandlunch.org" style="color:#fff">info@learnandlunch.org</a></p><p style="margin:10px 0 0"><a href="https://www.linkedin.com/company/learn-n-lunch/" style="color:#fff">LinkedIn</a> &nbsp;|&nbsp; <a href="https://www.instagram.com/learnnlunch/" style="color:#fff">Instagram</a> &nbsp;|&nbsp; <a href="https://www.tiktok.com/@learn.n.lunch" style="color:#fff">TikTok</a></p><p style="margin:10px 0 0">You received this email because you requested a copy of our report.</p></td></tr></table></td></tr></table></body></html>';
   return { body: body, htmlBody: html };
 }
 

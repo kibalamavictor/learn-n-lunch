@@ -5,7 +5,8 @@ const crypto = require("node:crypto");
 const vm = require("node:vm");
 const code = fs.readFileSync(require("node:path").join(__dirname, "report-downloads.gs"), "utf8");
 
-function fixture({ quota = 10, mailFails = false } = {}) {
+function fixture({ quota = 10, mailFails = false, asyncDelivery = false } = {}) {
+  const props = new Map([["REPORT_SHEET_ID", "approved-report-sheet"], ["REPORT_ASYNC_DELIVERY", asyncDelivery ? "YES" : "NO"]]);
   let rows = [];
   let mail = [];
   const sheet = {
@@ -20,9 +21,10 @@ function fixture({ quota = 10, mailFails = false } = {}) {
     setFrozenRows() {}
   };
   const context = vm.createContext({
-    SpreadsheetApp: { getActiveSpreadsheet: () => ({ getId: () => "approved-report-sheet", getSheetByName: () => sheet }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: () => "approved-report-sheet", setProperty() {} }) },
-    Utilities: { getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: "SHA_256" }, computeDigest: (_, t) => crypto.createHash("sha256").update(t).digest(), base64EncodeWebSafe: b => b.toString("base64url") },
+    SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getId: () => "approved-report-sheet", getSheetByName: () => sheet }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (key) => props.get(key), setProperty(key, value) { props.set(key, value); } }) },
+    LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+    Utilities: { formatDate: () => "2026-12-16", getUuid: () => crypto.randomUUID(), DigestAlgorithm: { SHA_256: "SHA_256" }, computeDigest: (_, t) => crypto.createHash("sha256").update(t).digest(), base64EncodeWebSafe: b => b.toString("base64url") },
     MailApp: { getRemainingDailyQuota: () => quota, sendEmail: (msg) => { if(mailFails) throw new Error("mail"); mail.push(msg); } },
     ScriptApp: { getService: () => ({ getUrl: () => "https://script.example/exec" }) },
     ContentService: { MimeType: { TEXT: "text" }, createTextOutput: (value) => ({ value, setMimeType() { return this; } }) },
@@ -39,7 +41,7 @@ test("registration stores explicit permission and sends report link with opt-in 
   assert.equal(f.rows[1][3], "Yes");
   assert.equal(f.rows[1][8], "Pending email confirmation");
   assert.equal(f.mail.length, 1);
-  assert.match(f.mail[0].body, /impact-report-2026.pdf/);
+  assert.match(f.mail[0].body, /learn-and-lunch-2026-impact-report\.pdf/);
   const token = f.mail[0].body.match(/confirmToken=([a-f0-9]{64})/)[1];
   assert.notEqual(f.rows[1][7], token);
   assert.match(f.context.showNewsletterConfirmation_(token).value, /Confirm subscription/);
@@ -104,7 +106,7 @@ test("branded transactional email has clickable cover and report CTA, accessible
   const mail = f.mail[0];
   assert.match(mail.htmlBody, /https:\/\/www\.learnandlunch\.org\/logo\.png/);
   assert.match(mail.htmlBody, /impact-report-2026-cover\.jpg/);
-  assert.match(mail.htmlBody, /href="https:\/\/www\.learnandlunch\.org\/assets\/uploads\/impact-report-2026\.pdf"/);
+  assert.match(mail.htmlBody, /href="https:\/\/www\.learnandlunch\.org\/assets\/uploads\/learn-and-lunch-2026-impact-report\.pdf"/);
   assert.match(mail.htmlBody, /Confirm my subscription/);
   assert.match(mail.htmlBody, /&lt;img src=x onerror=alert\(1\)&gt;/);
   assert.doesNotMatch(mail.htmlBody, /<img src=x/);
@@ -113,4 +115,44 @@ test("branded transactional email has clickable cover and report CTA, accessible
   f.register(false, "other@example.test");
   assert.doesNotMatch(f.mail[1].htmlBody, /confirmToken=|Confirm my subscription/);
   assert.match(f.mail[1].htmlBody, /Read the Impact Report/);
+});
+
+
+test("fast registration stores consent before returning, then worker sends exactly once", () => {
+  const f = fixture({ asyncDelivery: true });
+  assert.equal(f.register().delivery, "queued");
+  assert.equal(f.rows[1][6], "Auto queued");
+  assert.equal(f.rows[1][8], "Pending email confirmation");
+  assert.equal(f.mail.length, 0);
+  f.context.deliverPendingReportEmails();
+  assert.equal(f.rows[1][6], "Sent");
+  assert.equal(f.mail.length, 1);
+  assert.match(f.mail[0].htmlBody, /Confirm my subscription/);
+  const token = f.mail[0].body.match(/confirmToken=([a-f0-9]{64})/)[1];
+  f.context.confirmNewsletter_(token);
+  assert.equal(f.rows[1][8], "Confirmed – pending newsletter reconciliation");
+  f.context.deliverPendingReportEmails();
+  assert.equal(f.mail.length, 1);
+});
+
+test("worker leaves quota-exhausted rows queued and never retries uncertain sends", () => {
+  const noQuota = fixture({ asyncDelivery: true, quota: 0 });
+  noQuota.register(false);
+  noQuota.context.deliverPendingReportEmails();
+  assert.equal(noQuota.rows[1][6], "Auto queued");
+  const fail = fixture({ asyncDelivery: true, mailFails: true });
+  fail.register(false);
+  fail.context.deliverPendingReportEmails();
+  assert.equal(fail.rows[1][6], "Delivery review required");
+  fail.context.deliverPendingReportEmails();
+  assert.equal(fail.rows[1][6], "Delivery review required");
+});
+
+test("report delivery includes all three social profiles in HTML and plain text", () => {
+  const f = fixture();
+  f.register(false);
+  for (const url of ['https://www.linkedin.com/company/learn-n-lunch/', 'https://www.instagram.com/learnnlunch/', 'https://www.tiktok.com/@learn.n.lunch']) {
+    assert.ok(f.mail[0].htmlBody.includes('href="'+url+'"'));
+    assert.ok(f.mail[0].body.includes(url));
+  }
 });

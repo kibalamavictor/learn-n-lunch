@@ -31,7 +31,7 @@ function renderSpecial(data){
     return ['intro','why','postal_address'].includes(key)?htmlText(fields[key]):escape(fields[key]);
   });
   if(Buffer.byteLength(html)>100*1024) throw Error('HTML exceeds safe Gmail size');
-  const plain=[purpose.category,values.headline,values.intro,...Object.entries(purpose.fields).map(([k,label])=>label+': '+values[k]),purpose.why_heading,values.why,purpose.cta_label+': '+values.cta_url,'Learn And Lunch',values.postal_address,'info@learnandlunch.org','Request a preference change: email info@learnandlunch.org from your subscribed address with subject Newsletter preferences; specify monthly digest only or monthly digest plus selected alerts, and topics (events, research, impact, partnerships, advocacy).','Unsubscribe: {{unsubscribe_link}}'].join('\n\n');
+  const plain=[purpose.category,values.headline,values.intro,...Object.entries(purpose.fields).map(([k,label])=>label+': '+values[k]),purpose.why_heading,values.why,purpose.cta_label+': '+values.cta_url,'Learn And Lunch',values.postal_address,'info@learnandlunch.org','Request a preference change: email info@learnandlunch.org from your subscribed address with subject Newsletter preferences; specify monthly digest only or monthly digest plus selected alerts, and topics (events, research, impact, partnerships, advocacy).','Follow us:\nLinkedIn: https://www.linkedin.com/company/learn-n-lunch/\nInstagram: https://www.instagram.com/learnnlunch/\nTikTok: https://www.tiktok.com/@learn.n.lunch','Unsubscribe: {{unsubscribe_link}}'].join('\n\n');
   return {html,plain,subject:values.subject,preheader:values.preheader};
 }
 if(require.main===module){

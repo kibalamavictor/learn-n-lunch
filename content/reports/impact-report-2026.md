@@ -8,7 +8,7 @@ excerpt: >-
 coverImage: /assets/uploads/impact-report-2026-cover.jpg
 coverImageAlt: Learn And Lunch 2026 Impact Report cover, Building Food-Secure Universities
 author: Learn And Lunch
-reportPdf: /assets/uploads/impact-report-2026.pdf
+reportPdf: "/assets/uploads/learn-and-lunch-2026-impact-report.pdf"
 reportPdfLabel: Learn And Lunch 2026 Annual Impact Report (PDF)
 status: published
 publishedAt: '2026-12-16T09:00:00+03:00'

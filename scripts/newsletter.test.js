@@ -116,3 +116,11 @@ test('all source emails retain unsubscribe and a separate preference request lin
     assert.match(h,/unsubscribe/i);
   }
 });
+
+test('all reusable newsletter designs include the three official social profiles', () => {
+  const links = ['https://www.linkedin.com/company/learn-n-lunch/', 'https://www.instagram.com/learnnlunch/', 'https://www.tiktok.com/@learn.n.lunch'];
+  for (const name of ['campus-update.html','campus-update-preview.html','special-purpose.html','welcome.html']) {
+    const html = require('node:fs').readFileSync(require('node:path').join(__dirname,'../docs/newsletter',name),'utf8');
+    for (const link of links) assert.ok(html.includes('href="'+link+'"'), name+' missing '+link);
+  }
+});

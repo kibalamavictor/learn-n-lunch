@@ -25,8 +25,14 @@ The new frontend and backend have local mock tests, not verified live mail deliv
 ## Newsletter reader access
 
 Use the direct report URL for the 2026 impact-report newsletter CTA and cover image:
-`https://www.learnandlunch.org/assets/uploads/impact-report-2026.pdf?utm_source=campus_update&utm_medium=email&utm_campaign=impact_report_2026`
+`https://www.learnandlunch.org/assets/uploads/learn-and-lunch-2026-impact-report.pdf?utm_source=campus_update&utm_medium=email&utm_campaign=impact_report_2026`
 
 This opens the full PDF without asking an existing subscriber to register again. Sender's individual click tracking, if enabled, can distinguish recipients; the destination itself is shared and contains no email or personal data. Forwarded links also work; the original public website card continues to request registration. This is not access control for a private PDF.
 
 The report delivery email now uses HTML tables, hosted Learn And Lunch logo and report cover, brand colours, clear buttons, and a plain-text fallback. The optional newsletter confirmation is separate from report access and only appears when the registrant explicitly opts in. Reply-To remains info@learnandlunch.org; actual From remains the authorized Google account.
+
+## Fast access and background delivery (live Version 7)
+
+The registration endpoint no longer invokes full workbook setup for each impact-report request. New registrations are written and flushed before returning success to the browser; the branded mail is sent by the same project's `deliverPendingReportEmails` time-driven trigger (every minute). Enable `REPORT_ASYNC_DELIVERY=YES` in Script Properties only once the trigger exists and is authorized. It processes only rows marked `Auto queued`, claims them before sending, and stores only a hash of the confirmation token. It respects the daily send quota and per-day cap; stalled `Sending - review if stalled` or `Delivery review required` rows need manual review, not automatic resend. Keep the registration worksheet in append-only order during operation. Existing legacy requests are not automatically mailed. If temporarily disabling background delivery, keep the worker running until `Auto queued` rows have been reviewed; setting the property to `NO` restores synchronous delivery for new requests but also pauses the worker. Do not remove the trigger while queued rows still need delivery.
+
+The browser continues requiring a readable version-2 registration success response before opening the original PDF. The email is not required for access and may arrive a minute or more after the report opens. The original PDF is unchanged (31 MB); loading time depends on connection and PDF viewer. Live endpoint timing and receipt of one new email must be checked with an authorized test registration.
