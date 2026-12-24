@@ -73,7 +73,7 @@ function renderSummitPoster({ site, page }) {
     bodyClass: "lnl-poster-page",
     body,
     scripts: ["js/app.js", "js/summit-poster.js?v=11"]
-  });
+  }).replace(/[ \t]+$/gm, "");
 }
 
 module.exports = { renderSummitPoster };
