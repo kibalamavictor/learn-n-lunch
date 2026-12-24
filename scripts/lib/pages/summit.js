@@ -308,7 +308,7 @@ function renderSummit({ site, page, universities = [] }) {
     bodyClass: "lnl-summit-page",
     body,
     scripts: ["js/app.js", "js/summit-register.js"]
-  });
+  }).replace(/[ \t]+$/gm, "");
 }
 
 module.exports = { renderSummit };
