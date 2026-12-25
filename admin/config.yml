@@ -1054,14 +1054,14 @@ collections:
           - label: "4b · Newsletter"
             name: newsletter
             widget: object
-            hint: "Newsletter signup in every footer. Link to the tested Sender double opt-in form."
+            hint: "Newsletter signup in every footer. Link to the tested Sender consent-based form."
             fields:
               - { label: Heading, name: heading, widget: string }
               - { label: Intro, name: intro, widget: text }
               - { label: Button label, name: buttonLabel, widget: string }
               - { label: Consent note, name: consentNote, widget: text }
-              - { label: Sender signup form URL, name: signupUrl, widget: string, required: false, hint: "Paste the HTTPS share URL of the verified double opt-in form after testing. Leave empty until ready." }
-              - { label: Verified signup enabled, name: signupVerified, widget: boolean, default: false, required: false, hint: "Enable only after the live form, email confirmation, duplicate and unsubscribe behavior have been tested." }
+              - { label: Sender signup form URL, name: signupUrl, widget: string, required: false, hint: "Paste the HTTPS share URL of the verified consent-based signup form after testing. Leave empty until ready." }
+              - { label: Verified signup enabled, name: signupVerified, widget: boolean, default: false, required: false, hint: "Enable only after the live form, explicit consent, duplicate and unsubscribe behavior have been tested." }
 
           - { label: "5 · Footer QR Email or Link", name: footerQrDestination, widget: string, required: false, hint: "Email address or full https:// link for every footer QR code. Leave empty to use the Contact Us email. Publish changes to regenerate the code with our logo." }
           - { label: Footer Custom QR Image (optional), name: footerQrImageOverride, widget: image, required: false, hint: "Leave empty to generate automatically. Upload an image only to override the generated footer QR on every page." }

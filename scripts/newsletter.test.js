@@ -13,6 +13,17 @@ test("footer fails closed, verified URL is a link",()=>{
   assert.doesNotMatch(renderNewsletter({site:{newsletter:{...newsletter,signupUrl:"https://example.org/signup"}}}),/<a /);
   assert.match(renderNewsletter({site:{newsletter:{...newsletter,signupUrl:"https://example.org/signup",signupVerified:true}}}),/href="https:\/\/example.org\/signup"/);
 });
+test("verified signup renders report-style accessible dialog, lazy isolated form and fallback",()=>{
+  const newsletter={heading:"Campus Update",signupUrl:"https://stats.sender.net/forms/bk5RBX/view",signupVerified:true};
+  const html=renderNewsletter({site:{newsletter},depth:1});
+  assert.match(html,/<dialog class="lnl-dl-modal lnl-news-modal"/);
+  assert.match(html,/aria-labelledby="lnl-news-signup-title"/);
+  assert.match(html,/data-news-open/);
+  assert.match(html,/data-news-frame data-src="https:\/\/stats.sender.net\/forms\/bk5RBX\/view"/);
+  assert.doesNotMatch(html,/<iframe[^>]*\ssrc=/);
+  assert.doesNotMatch(html,/Trouble with the form|Open the subscription form/);
+  assert.doesNotMatch(renderNewsletter({site:{newsletter:{...newsletter,signupVerified:false}}}),/<dialog/);
+});
 function sandbox(pages=[]){
   const c=vm.createContext({console,PropertiesService:{getScriptProperties:()=>({getProperty:k=>({SENDER_API_TOKEN:"test",SENDER_GROUP_ID:"group"}[k])})},UrlFetchApp:{fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify(pages.shift())})}});
   vm.runInContext(fs.readFileSync(__dirname+"/newsletter.gs","utf8"),c);return c;

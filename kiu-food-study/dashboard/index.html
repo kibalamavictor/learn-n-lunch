@@ -149,10 +149,19 @@
             <p class="lnl-news__intro">Stories, research and ways to help end hunger in Ugandan universities.</p>
         </div>
         <div class="lnl-news__action">
-            <p class="lnl-news__note">Subscriptions are opening soon.</p>
+            <a class="lnl-news__submit" data-news-open href="https://stats.sender.net/forms/bk5RBX/view">Subscribe</a>
+            <p class="lnl-news__note">Sign up for our newsletter. You can unsubscribe at any time.</p>
         </div>
     </div>
 </section>
+<dialog class="lnl-dl-modal lnl-news-modal" id="lnl-news-signup" aria-labelledby="lnl-news-signup-title">
+    <button type="button" class="lnl-dl-modal__close" data-news-close aria-label="Close">&times;</button>
+    <img class="lnl-news-modal__logo" src="../../logo.png" alt="Learn And Lunch" >
+    <h2 class="lnl-dl-modal__title" id="lnl-news-signup-title"><span class="lnl-dl-modal__mark">Join</span> our newsletter</h2>
+    <div class="lnl-news-modal__embed" data-news-embed>
+        <iframe title="The Campus Update subscription form" data-news-frame data-src="https://stats.sender.net/forms/bk5RBX/view" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    </div>
+</dialog>
 <footer class="footer-main">
     <div class="footer-content">
         <div class="footer-social">
@@ -192,5 +201,6 @@
     <script src="../../js/app.js" defer></script>
     <script src="../../js/research-analytics.js" defer></script>
     <script src="../../js/research-dashboard.js" defer></script>
+    <script src="../../js/newsletter.js" defer></script>
 </body>
 </html>
