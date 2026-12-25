@@ -21,7 +21,7 @@ test("verified signup renders report-style accessible dialog, lazy isolated form
   assert.match(html,/data-news-open/);
   assert.match(html,/data-news-frame data-src="https:\/\/stats.sender.net\/forms\/bk5RBX\/view"/);
   assert.doesNotMatch(html,/<iframe[^>]*\ssrc=/);
-  assert.doesNotMatch(html,/Trouble with the form|Open the subscription form/);
+  assert.doesNotMatch(html,/Trouble with the form|Open the subscription form|lnl-news-modal__logo/);
   assert.doesNotMatch(renderNewsletter({site:{newsletter:{...newsletter,signupVerified:false}}}),/<dialog/);
 });
 function signupHarness(saveData=false) {

@@ -424,14 +424,6 @@ html:has(.lnl-dl-modal[open]) {
   .lnl-dl-modal__title { margin-bottom: 0.5rem; }
 }
 .lnl-news-modal[open] { animation: none; }
-.lnl-news-modal__logo {
-  display: block;
-  max-width: 100px;
-  height: auto;
-  margin-bottom: 0.8rem;
-  background: var(--text-dark);
-  padding: 0.4rem;
-}
 .lnl-news-modal__embed {
   position: relative;
   .lnl-news-modal__loading {
