@@ -11,6 +11,8 @@ const { renderImpact } = require("./lib/pages/impact");
 const { renderStories } = require("./lib/pages/stories");
 const { renderDonate } = require("./lib/pages/donate");
 const { renderContact, renderGetInvolved } = require("./lib/pages/contact");
+const { renderSummit } = require("./lib/pages/summit");
+const { renderSummitPoster } = require("./lib/pages/summit-poster");
 const { renderClosedPage } = require("./lib/pages/closed");
 const { renderBirthdayCard } = require("./lib/pages/birthday-card");
 const { renderNotFound } = require("./lib/pages/not-found");
@@ -135,38 +137,36 @@ async function build() {
 
   writePage(
     "summit/index.html",
-    renderClosedPage({
+    renderSummit({
       site,
-      depth: 1,
-      canonicalPath: "/summit/",
-      kicker: "Campus Food Security Summit 2026",
-      title: `Summit closed | ${site.siteName}`,
-      heading: "Registration is closed",
-      description: "The Campus Food Security Summit 2026 has taken place. Registration and the mobilisation poster are closed.",
-      body: "<p>The Campus Food Security Summit 2026 has taken place. Thank you to the students, universities and partners who were in the room.</p>",
-      action: {
-        label: "Read the summit story",
-        href: "stories/first-campus-food-security-summit-2026/"
-      }
+      page: pages.summit,
+      universities: content.universities
     })
   );
 
-  const summitRedirect = `<!DOCTYPE html>
+  writePage(
+    "ill-be-there/index.html",
+    renderSummitPoster({
+      site,
+      page: pages.summitPoster
+    })
+  );
+
+  const posterRedirect = `<!DOCTYPE html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="refresh" content="0; url=../summit/" />
+    <meta http-equiv="refresh" content="0; url=../ill-be-there/" />
     <meta name="robots" content="noindex, follow" />
-    <link rel="canonical" href="${getSiteUrl(site)}/summit/" />
+    <link rel="canonical" href="${getSiteUrl(site)}/ill-be-there/" />
     <title>Redirecting…</title>
   </head>
   <body>
-    <p>Registration is closed. <a href="../summit/">Continue</a>.</p>
+    <p>Make your summit poster. <a href="../ill-be-there/">Continue</a>.</p>
   </body>
 </html>`;
 
-  writePage("ill-be-there/index.html", summitRedirect);
-  writePage("summit-poster/index.html", summitRedirect);
+  writePage("summit-poster/index.html", posterRedirect);
 
   writePage(
     "kiu-food-study/index.html",
