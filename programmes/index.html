@@ -356,8 +356,9 @@
     <button type="button" class="lnl-dl-modal__close" data-news-close aria-label="Close">&times;</button>
     <img class="lnl-news-modal__logo" src="../logo.png" alt="Learn And Lunch" >
     <h2 class="lnl-dl-modal__title" id="lnl-news-signup-title"><span class="lnl-dl-modal__mark">Join</span> our newsletter</h2>
-    <div class="lnl-news-modal__embed" data-news-embed>
-        <iframe title="The Campus Update subscription form" data-news-frame data-src="https://stats.sender.net/forms/bk5RBX/view" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="lnl-news-modal__embed" data-news-embed aria-busy="true">
+        <p class="lnl-news-modal__loading" data-news-loading role="status">Loading subscription form…</p>
+        <iframe loading="eager" title="The Campus Update subscription form" data-news-frame data-src="https://stats.sender.net/forms/bk5RBX/view" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
 </dialog>
 <footer class="footer-main">
@@ -397,6 +398,6 @@
     </div>
 </footer>
     <script src="../js/app.js" defer></script>
-    <script src="../js/newsletter.js" defer></script>
+    <script src="../js/newsletter.js?v=bd8335ad544c" defer></script>
 </body>
 </html>

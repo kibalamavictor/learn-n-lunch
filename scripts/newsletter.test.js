@@ -24,6 +24,40 @@ test("verified signup renders report-style accessible dialog, lazy isolated form
   assert.doesNotMatch(html,/Trouble with the form|Open the subscription form/);
   assert.doesNotMatch(renderNewsletter({site:{newsletter:{...newsletter,signupVerified:false}}}),/<dialog/);
 });
+function signupHarness(saveData=false) {
+  const handlers={};
+  const listeners=(prefix)=>({addEventListener:(name, fn)=>{handlers[prefix+name]=fn;}});
+  let loads=0, opens=0, ready=false, focused=false, disconnected=false;
+  const frame={...listeners("frame"),dataset:{src:"https://stats.sender.net/forms/bk5RBX/view"},set src(value){loads++;assert.equal(value,this.dataset.src);}};
+  const embed={classList:{add:(name)=>{assert.equal(name,"is-loaded");ready=true;}},removeAttribute:(name)=>assert.equal(name,"aria-busy")};
+  const status={hidden:false};
+  const link={...listeners("link"),focus:()=>{focused=true;}};
+  const dialog={...listeners("dialog"),showModal:()=>{opens++;},querySelector:(key)=>({"[data-news-frame]":frame,"[data-news-embed]":embed,"[data-news-loading]":status,"[data-news-close]":listeners("close")}[key])};
+  const section={};
+  let intersection;
+  class IntersectionObserver {constructor(cb, opts){intersection=cb;assert.equal(opts.rootMargin,"1800px 0px");}observe(el){assert.equal(el,section);}disconnect(){disconnected=true;}}
+  const context={document:{querySelector:(key)=>key==="#lnl-news-signup"?dialog:section,querySelectorAll:()=>[link]},navigator:{connection:{saveData}},window:{IntersectionObserver},IntersectionObserver};
+  vm.runInNewContext(fs.readFileSync(__dirname+"/../js/newsletter.js","utf8"),context);
+  return {handlers,intersect:(visible)=>intersection?.([{isIntersecting:visible}]),state:()=>({loads,opens,ready,hidden:status.hidden,focused,disconnected}),hasObserver:()=>!!intersection};
+}
+test("newsletter form warms on approaching footer and never reloads on open",()=>{
+  const h=signupHarness();
+  assert.equal(h.state().loads,0);
+  h.intersect(false);assert.equal(h.state().loads,0);
+  h.intersect(true);assert.equal(h.state().loads,1);assert.equal(h.state().disconnected,true);
+  h.handlers.frameload();
+  assert.equal(h.state().ready,true);assert.equal(h.state().hidden,true);
+  h.handlers.linkpointerenter();h.handlers.linkfocus();
+  h.handlers.linkclick({button:0,preventDefault(){}});
+  assert.equal(h.state().opens,1);assert.equal(h.state().loads,1);
+  h.handlers.dialogclose();assert.equal(h.state().focused,true);
+});
+test("newsletter respects Save-Data and still opens immediately on click",()=>{
+  const h=signupHarness(true);
+  assert.equal(h.hasObserver(),false);assert.equal(h.handlers.linkpointerenter,undefined);
+  h.handlers.linkclick({button:0,preventDefault(){}});
+  assert.equal(h.state().loads,1);assert.equal(h.state().opens,1);
+});
 function sandbox(pages=[]){
   const c=vm.createContext({console,PropertiesService:{getScriptProperties:()=>({getProperty:k=>({SENDER_API_TOKEN:"test",SENDER_GROUP_ID:"group"}[k])})},UrlFetchApp:{fetch:()=>({getResponseCode:()=>200,getContentText:()=>JSON.stringify(pages.shift())})}});
   vm.runInContext(fs.readFileSync(__dirname+"/newsletter.gs","utf8"),c);return c;

@@ -1,5 +1,6 @@
 const { escapeHtml, resolveAsset, resolveHomeHref, imageDimensionAttrs } = require("./utils");
 const { renderSeoHead } = require("./seo");
+const newsletterVersion = require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(require("node:path").join(__dirname, "../../js/newsletter.js"))).digest("hex").slice(0, 12);
 const reportDownloadVersion = require("node:crypto").createHash("sha256").update(require("node:fs").readFileSync(require("node:path").join(__dirname, "../../js/report-download.js"))).digest("hex").slice(0, 12);
 
 const SOCIAL_ICONS = {
@@ -171,8 +172,9 @@ function renderNewsletter({ site, depth = 0 }) {
     <button type="button" class="lnl-dl-modal__close" data-news-close aria-label="Close">&times;</button>
     <img class="lnl-news-modal__logo" src="${resolveAsset(depth, "logo.png")}" alt="Learn And Lunch" ${imageDimensionAttrs("logo.png")}>
     <h2 class="lnl-dl-modal__title" id="lnl-news-signup-title"><span class="lnl-dl-modal__mark">Join</span> our newsletter</h2>
-    <div class="lnl-news-modal__embed" data-news-embed>
-        <iframe title="The Campus Update subscription form" data-news-frame data-src="${escapeHtml(signupUrl)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="lnl-news-modal__embed" data-news-embed aria-busy="true">
+        <p class="lnl-news-modal__loading" data-news-loading role="status">Loading subscription form…</p>
+        <iframe loading="eager" title="The Campus Update subscription form" data-news-frame data-src="${escapeHtml(signupUrl)}" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
 </dialog>` : ""}`;
 }
@@ -238,7 +240,7 @@ function renderPage({
   const pageScripts = scripts && scripts.length ? scripts.slice() : ["js/app.js"];
   if (site.newsletter?.signupVerified === true && !pageScripts.includes("js/newsletter.js")) pageScripts.push("js/newsletter.js");
   const scriptTags = pageScripts
-    .map((script) => `<script src="${resolveAsset(depth, script)}${script === "js/report-download.js" ? "?v=" + reportDownloadVersion : ""}" defer></script>`)
+    .map((script) => `<script src="${resolveAsset(depth, script)}${script === "js/report-download.js" ? "?v=" + reportDownloadVersion : script === "js/newsletter.js" ? "?v=" + newsletterVersion : ""}" defer></script>`)
     .join("\n    ");
   const bodyAttrs = bodyClass ? ` class="${bodyClass}"` : "";
 

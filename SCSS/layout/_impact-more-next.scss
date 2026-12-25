@@ -423,6 +423,7 @@ html:has(.lnl-dl-modal[open]) {
   padding: 24px clamp(18px, 4vw, 32px);
   .lnl-dl-modal__title { margin-bottom: 0.5rem; }
 }
+.lnl-news-modal[open] { animation: none; }
 .lnl-news-modal__logo {
   display: block;
   max-width: 100px;
@@ -432,6 +433,18 @@ html:has(.lnl-dl-modal[open]) {
   padding: 0.4rem;
 }
 .lnl-news-modal__embed {
+  position: relative;
+  .lnl-news-modal__loading {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    right: 0;
+    margin: 0;
+    text-align: center;
+    font-weight: 600;
+    transform: translateY(-50%);
+  }
+  &:not(.is-loaded) iframe { visibility: hidden; }
   iframe {
     display: block;
     width: 100%;

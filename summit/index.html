@@ -609,30 +609,6 @@
 </section>
 </main>
 
-<section class="footer-cta-section">
-    <div class="footer-cta-container">
-        <div class="footer-cta-banner">
-            <img src="https://res.cloudinary.com/pr7r5p6g/image/upload/v1785746712/footer_iwzqaw.jpg" alt="Students, university teams and partners working together on campus food security" class="footer-cta-bg" loading="lazy" decoding="async">
-            <div class="footer-cta-overlay"></div>
-            
-            <div class="footer-cta-card">
-                <div class="footer-cta-content">
-                    <h2 class="footer-cta-title">
-                        BUILDING FOOD-SECURE UNIVERSITIES.
-                    </h2>
-                    <a href="../donate/" class="footer-cta-button">
-                        <span aria-hidden="true"><img src="../heart-white.svg" alt="" style="width: 14px;"></span>
-                        <span>Support Our Work</span>
-                    </a>
-                </div>
-                
-                <div class="footer-cta-qr">
-                    <img src="../qr-code.png" alt="Scan to email info@learnandlunch.org" width="120" height="120">
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
 
 
 <section class="lnl-news" data-newsletter>
@@ -651,8 +627,9 @@
     <button type="button" class="lnl-dl-modal__close" data-news-close aria-label="Close">&times;</button>
     <img class="lnl-news-modal__logo" src="../logo.png" alt="Learn And Lunch" >
     <h2 class="lnl-dl-modal__title" id="lnl-news-signup-title"><span class="lnl-dl-modal__mark">Join</span> our newsletter</h2>
-    <div class="lnl-news-modal__embed" data-news-embed>
-        <iframe title="The Campus Update subscription form" data-news-frame data-src="https://stats.sender.net/forms/bk5RBX/view" referrerpolicy="strict-origin-when-cross-origin"></iframe>
+    <div class="lnl-news-modal__embed" data-news-embed aria-busy="true">
+        <p class="lnl-news-modal__loading" data-news-loading role="status">Loading subscription form…</p>
+        <iframe loading="eager" title="The Campus Update subscription form" data-news-frame data-src="https://stats.sender.net/forms/bk5RBX/view" referrerpolicy="strict-origin-when-cross-origin"></iframe>
     </div>
 </dialog>
 <footer class="footer-main">
@@ -692,7 +669,7 @@
     </div>
 </footer>
     <script src="../js/app.js" defer></script>
-    <script src="../js/newsletter.js" defer></script>
     <script src="../js/summit-register.js" defer></script>
+    <script src="../js/newsletter.js?v=bd8335ad544c" defer></script>
 </body>
 </html>
